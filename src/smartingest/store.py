@@ -113,6 +113,16 @@ class JobStore:
             ).fetchall()
         return [(row["job_id"], JobStatus(row["status"])) for row in rows]
 
+    def delete_finished(self, before: datetime) -> list[str]:
+        """Delete jobs that finished before a UTC time; returns their ids."""
+        with self._lock:
+            rows = self._conn.execute(
+                "DELETE FROM jobs WHERE status IN (?, ?) AND updated_at < ? RETURNING job_id",
+                (JobStatus.COMPLETED.value, JobStatus.FAILED.value, before.isoformat()),
+            ).fetchall()
+            self._conn.commit()
+        return [row["job_id"] for row in rows]
+
     def exists(self, job_id: str) -> bool:
         with self._lock:
             row = self._conn.execute(

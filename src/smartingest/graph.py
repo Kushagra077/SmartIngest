@@ -26,6 +26,7 @@ from smartingest.models import (
     PipelineResult,
 )
 from smartingest.state import AgentState
+from smartingest.usage import track_usage
 
 logger = get_logger(__name__)
 
@@ -90,8 +91,18 @@ def run_pipeline(job_id: str, file_path: str, mime_type: str) -> PipelineResult:
     }
 
     logger.info("[%s] Starting pipeline for %s", job_id, file_path)
-    final_state: AgentState = graph.invoke(initial)
-    return _state_to_result(job_id, final_state)
+    with track_usage() as usage:
+        final_state: AgentState = graph.invoke(initial)
+    result = _state_to_result(job_id, final_state)
+    result.usage = usage
+    logger.info(
+        "[%s] Used %d model call(s), %d tokens, %.1fs",
+        job_id,
+        usage.calls,
+        usage.input_tokens + usage.output_tokens,
+        usage.seconds,
+    )
+    return result
 
 
 def _state_to_result(job_id: str, state: AgentState) -> PipelineResult:

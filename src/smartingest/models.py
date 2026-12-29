@@ -289,6 +289,19 @@ class ClassificationResult(BaseModel):
     reasoning: str = ""
 
 
+class Usage(BaseModel):
+    """What the model calls for one document used. Failed calls are not counted."""
+
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0  # thinking tokens included
+    # Paid-tier price of those tokens; None if a model has no known price.
+    cost_usd: float | None = 0.0
+    seconds: float = 0.0  # the whole pipeline with retries, without the pacing below
+    paced_seconds: float = 0.0  # time spent waiting to stay under the quota
+    models: dict[str, int] = Field(default_factory=dict)  # calls per model
+
+
 class PipelineResult(BaseModel):
     """The complete result of running a document through the graph."""
 
@@ -303,6 +316,7 @@ class PipelineResult(BaseModel):
     route: RouteDecision | None = None
     route_reason: str = ""
     retries: int = 0
+    usage: Usage = Field(default_factory=Usage)
     error: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

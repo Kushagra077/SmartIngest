@@ -118,10 +118,14 @@ expose publicly; see [Limitations](#limitations).
   from draining your key. One upload makes about 2 to 4 model calls, and more if
   a model fails over.
 
+- **Cost and latency per document** — every result carries a `usage` block: model
+  calls, tokens, seconds, which model answered, and the paid-tier price.
+
 ### Deployment
 
 A `Dockerfile`, `docker-compose.yml`, and a full [`DEPLOY.md`](DEPLOY.md) guide
-(local Docker, Render/Railway, Streamlit Cloud) are included:
+(local Docker, Render, Streamlit Cloud) are included, plus a
+[`render.yaml`](render.yaml) that sets up the public demo:
 
 ```bash
 make up      # docker compose up --build → UI :8501, API :8000
@@ -189,6 +193,45 @@ uploads the dataset and runs the same evaluators as a tracked **experiment**
 (the "eval sets" in the architecture diagram), so eval runs sit next to
 production traces with per-node spans.
 
+### Results on 60 public invoices (real Gemini)
+
+`gemini-3.5-flash-lite`, 2026-12-29, one run of the full pipeline over 60 invoices from the
+[Invoice Extraction Benchmark v1](https://huggingface.co/datasets/drew-ipp/invoice-extraction-benchmark)
+(CC BY 4.0): PDFs, scans, phone photos and handwriting in six currencies.
+
+| | |
+|---|---|
+| Fields correct | **451 of 462 (97.6%)**, on the 59 invoices that were processed |
+| Invoices with every field correct | 54 of 59 |
+| Cost per invoice | $0.005 at paid-tier prices |
+| Time per invoice | 9.9 s median, 59 s at the 95th percentile (Gemini was overloaded for part of the run) |
+
+| Kind | Fields correct | Kind | Fields correct |
+|---|---|---|---|
+| Clean PDF | 76/76 | Handwritten | 38/38 |
+| Phone photo | 95/96 | Multi-page | 24/24 |
+| Scan | 48/48 | Tax edge cases | 46/48 |
+| Freight | 40/40 | Unusual currencies | 40/48 |
+| Tricky layouts | 44/44 | | |
+
+**What it got wrong.** Two invoices priced in one currency but payable in another: it read the
+amounts in the wrong one (8 of the 11 wrong fields). One day/month swap, one total taken after
+withholding tax, one subtotal left out. The model reported at least 95% confidence on all five, so
+its confidence can't be used to catch them.
+
+**What failed.** One 6-page invoice timed out. The limit was 30 s per call and is now 60 s.
+
+**How far to trust this.** The invoices are synthetic, from one generator, and real ones vary more.
+Line items are not scored. Credit notes and statements are left out, because the pipeline has no
+type for them. The prompts were not tuned on these invoices.
+[Every answer is in the repo](data/eval/results/2026-12-29-gemini-3.5-flash-lite.json).
+
+```bash
+uv run python scripts/fetch_public_invoices.py   # 12 MB
+GEMINI_REQUESTS_PER_MINUTE=14 SMARTINGEST_MOCK_LLM=false uv run python -m smartingest.eval.runner \
+  --dataset data/eval/public_invoices.jsonl --workers 4   # about 15 minutes on the free tier
+```
+
 ### Multimodal eval (real Gemini)
 
 The golden set above is text so it runs offline in CI. A separate set exercises
@@ -232,9 +275,9 @@ uv run python -m smartingest.cli data/eval/docs/invoice_injection.txt
 
 - **PDF and image scanning relies on the model.** A document that misleads the model into leaving text out will pass the scan. Grounding is not checked for PDFs and images.
 - **Injection detection is pattern-based.** Rewording an instruction can bypass it, and that document can then be auto-approved.
-- **The eval gate is small.** It is 5 text files run against a mock model, so it checks the pipeline, not real extraction accuracy.
-- **No authentication.** Anyone who can reach the API can upload files, and read any result if they have its job ID.
-- **Uploads are kept.** Files and results, including any personal data, stay on disk until you delete them.
+- **The eval gate in CI doesn't measure accuracy.** It runs 5 text files against a mock model. The run on 60 public invoices is manual.
+- **Access control is one shared key, and it is off by default.** Set `SMARTINGEST_API_KEY` before exposing the API. There are no user accounts: whoever has the key can read any result by its job ID.
+- **Uploads are kept unless you set `SMARTINGEST_RETENTION_MINUTES`.** Otherwise files and results, including any personal data, stay on disk until you delete them.
 - **Restarts strand jobs.** Jobs that were queued or running stay that way and are not retried.
 - **No live deployment.** It runs locally or from the included Docker setup.
 
@@ -266,7 +309,7 @@ SmartIngest/
 │   │   └── eval/           ← dataset · metrics · runner · LangSmith experiment
 │   └── frontend/streamlit_app.py
 ├── data/eval/             ← golden dataset + labeled documents
-├── tests/                 ← pytest suite (116 tests)
+├── tests/                 ← pytest suite (127 tests)
 └── requirements.txt
 ```
 
@@ -277,7 +320,7 @@ LangGraph · Gemini API (multimodal) · FastAPI · Pydantic v2 · LangSmith · S
 ## Testing
 
 ```bash
-make test        # 116 tests: agents, rules, store, guardrails, eval, graph, API
+make test        # 127 tests: agents, rules, store, guardrails, eval, graph, API
 ```
 
 The suite runs entirely in mock-LLM mode, so it needs no API key or network.

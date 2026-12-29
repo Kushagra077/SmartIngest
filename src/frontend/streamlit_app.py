@@ -10,6 +10,7 @@ Run with:
 
 from __future__ import annotations
 
+import mimetypes
 import os
 import time
 from pathlib import Path
@@ -21,12 +22,17 @@ from smartingest.guardrails import mask_value, redact_pii
 from smartingest.models import SENSITIVE_FIELD_NAMES
 
 API_URL = os.environ.get("SMARTINGEST_API_URL", "http://localhost:8000")
+API_KEY = os.environ.get("SMARTINGEST_API_KEY", "")
+HEADERS = {"X-API-Key": API_KEY} if API_KEY else {}
+# Set on the public demo to warn visitors before they upload anything.
+IS_DEMO = os.environ.get("SMARTINGEST_DEMO", "").lower() == "true"
 
 # Bundled documents a visitor can try without uploading their own file. Paths
 # are resolved relative to the repo root so they work locally and in Docker.
 _ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_DOCS: dict[str, str] = {
     "🧾 Clean invoice → auto-approve": "data/samples/invoice_acme.txt",
+    "📷 Scanned invoice (image)": "data/samples/invoice_scan.png",
     "🏷️ Unknown vendor → flag for review": "data/samples/invoice_unknown_vendor.txt",
     "🛡️ Injection attempt → reject": "data/eval/docs/invoice_injection.txt",
     "📇 Résumé → auto-approve": "data/samples/resume_jane.txt",
@@ -41,12 +47,27 @@ ROUTE_STYLE = {
 PIPELINE_STAGES = ["Classifier", "Extractor", "Validator", "Router"]
 
 
+def backend_online(wait_seconds: float) -> bool:
+    """Whether the API answers, giving a sleeping free-tier service time to wake."""
+    deadline = time.time() + wait_seconds
+    while True:
+        try:
+            if requests.get(f"{API_URL}/healthz", timeout=10).status_code == 200:
+                return True
+        except requests.RequestException:
+            pass
+        if time.time() >= deadline:
+            return False
+        time.sleep(2)
+
+
 def upload_document(name: str, data: bytes, mime: str) -> str | None:
     """Upload raw bytes and return the job_id, or None on failure."""
     try:
         resp = requests.post(
             f"{API_URL}/upload",
             files={"file": (name, data, mime or "application/octet-stream")},
+            headers=HEADERS,
             timeout=30,
         )
         resp.raise_for_status()
@@ -69,14 +90,16 @@ def run_and_render(name: str, data: bytes, mime: str, reveal: bool) -> None:
             render_result(result, redact=not reveal)
 
 
-def poll_result(job_id: str, placeholder, timeout: float = 60.0) -> dict | None:
+def poll_result(job_id: str, placeholder, timeout: float = 240.0) -> dict | None:
     """Poll /status until the job finishes, animating a progress bar."""
     deadline = time.time() + timeout
     progress = placeholder.progress(0, text="Queued…")
     step = 0
     while time.time() < deadline:
         try:
-            status = requests.get(f"{API_URL}/status/{job_id}", timeout=10).json()
+            reply = requests.get(f"{API_URL}/status/{job_id}", headers=HEADERS, timeout=10)
+            reply.raise_for_status()
+            status = reply.json()
         except requests.RequestException as exc:
             st.error(f"Status check failed: {exc}")
             return None
@@ -88,7 +111,7 @@ def poll_result(job_id: str, placeholder, timeout: float = 60.0) -> dict | None:
 
         if state in ("completed", "failed"):
             progress.progress(1.0, text="Done")
-            result = requests.get(f"{API_URL}/results/{job_id}", timeout=10)
+            result = requests.get(f"{API_URL}/results/{job_id}", headers=HEADERS, timeout=10)
             return result.json() if result.status_code == 200 else status
         time.sleep(0.4)
 
@@ -147,21 +170,36 @@ def render_result(result: dict, redact: bool = True) -> None:
     if result.get("retries"):
         st.caption(f"Extraction retries: {result['retries']}")
 
+    usage = result.get("usage") or {}
+    if usage.get("calls"):
+        cost = usage.get("cost_usd")
+        parts = [
+            f"{usage['seconds']:.1f} s",
+            f"{usage['calls']} model calls ({', '.join(usage['models'])})",
+            f"{usage['input_tokens'] + usage['output_tokens']:,} tokens",
+        ]
+        if cost is not None:
+            parts.append(f"${cost:.4f} at paid-tier prices")
+        st.caption(" · ".join(parts))
+
 
 def main() -> None:
     st.set_page_config(page_title="SmartIngest", page_icon="📄", layout="centered")
     st.title("📄 SmartIngest")
     st.caption("Agentic document intelligence — classify · extract · validate · route")
+    if IS_DEMO:
+        st.info(
+            "This is a public demo. Use the samples or a made-up document, never a confidential "
+            "one: files go to Google's Gemini API and are deleted from this server within the hour."
+        )
 
     with st.sidebar:
         st.markdown(f"**Backend:** `{API_URL}`")
-        try:
-            ok = requests.get(f"{API_URL}/healthz", timeout=5).status_code == 200
-            if ok:
-                st.success("Backend online")
-            else:
-                st.error("Backend unreachable")
-        except requests.RequestException:
+        with st.spinner("Waking the backend, this can take a minute…" if IS_DEMO else "Checking…"):
+            online = backend_online(wait_seconds=120 if IS_DEMO else 0)
+        if online:
+            st.success("Backend online")
+        else:
             st.error("Backend unreachable")
         st.markdown("---")
         reveal = st.toggle(
@@ -195,7 +233,8 @@ def main() -> None:
             except OSError:
                 st.error(f"Sample not found: {rel_path}")
             else:
-                run_and_render(path.name, data, "text/plain", reveal)
+                mime = mimetypes.guess_type(path.name)[0] or "text/plain"
+                run_and_render(path.name, data, mime, reveal)
 
 
 if __name__ == "__main__":

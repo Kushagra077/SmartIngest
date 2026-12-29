@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
 
@@ -29,6 +30,7 @@ from smartingest.models import (
     ExtractedFields,
     LineItem,
 )
+from smartingest.usage import Pacer, record_call
 
 logger = get_logger(__name__)
 
@@ -201,7 +203,7 @@ _FAILOVER_CODES = frozenset({404, 429, 500, 502, 503, 504})
 _RETRY_CODES = [429, 500, 502, 503]
 
 # Mirrors the ``gemini_timeout_seconds`` default in :mod:`smartingest.config`.
-_DEFAULT_TIMEOUT_SECONDS = 30.0
+_DEFAULT_TIMEOUT_SECONDS = 60.0
 
 
 class GeminiClient:
@@ -217,6 +219,7 @@ class GeminiClient:
         api_key: str,
         models: str | list[str],
         timeout_seconds: float = _DEFAULT_TIMEOUT_SECONDS,
+        pacer: Pacer | None = None,
     ) -> None:
         try:
             from google import genai  # type: ignore
@@ -228,6 +231,7 @@ class GeminiClient:
         from google.genai import types  # type: ignore
 
         self._genai = genai
+        self._pacer = pacer
         # The SDK takes milliseconds. Without this a hung request never returns.
         self._client = genai.Client(
             api_key=api_key,
@@ -275,6 +279,8 @@ class GeminiClient:
         # No ``temperature``: current Gemini models ignore it.
         config = types.GenerateContentConfig(response_mime_type=response_mime_type)
 
+        if self._pacer:
+            self._pacer.wait()
         last_error: Exception | None = None
         for model in self._models:
             try:
@@ -300,6 +306,7 @@ class GeminiClient:
             except Exception as exc:  # pragma: no cover - network failure path
                 raise LLMError(f"Gemini request failed on {model}: {exc}") from exc
 
+            record_call(model, response)
             if model != self._models[0]:
                 logger.info("Served by fallback model %s.", model)
             return response
@@ -540,6 +547,12 @@ def _fields_from_payload(payload: dict) -> tuple[ExtractedFields, float]:
         return fields, confidence
 
 
+@lru_cache
+def _shared_pacer(per_minute: int) -> Pacer:
+    """One pacer per process, because the quota is shared by every client."""
+    return Pacer(per_minute)
+
+
 def get_llm_client(settings: Settings) -> LLMClient:
     """Return the appropriate LLM client based on settings."""
     if settings.use_mock_llm:
@@ -551,4 +564,5 @@ def get_llm_client(settings: Settings) -> LLMClient:
         api_key=settings.gemini_api_key,
         models=chain,
         timeout_seconds=settings.gemini_timeout_seconds,
+        pacer=_shared_pacer(settings.gemini_requests_per_minute),
     )

@@ -29,6 +29,8 @@ class EvalExample:
     expected_type: str
     expected_fields: dict[str, Any] = field(default_factory=dict)
     expected_route: str | None = None
+    group: str | None = None  # e.g. "photo", to report scores per kind of document
+    absent_fields: list[str] = field(default_factory=list)  # must come back empty
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> EvalExample:
@@ -39,6 +41,8 @@ class EvalExample:
             expected_type=data["expected_type"],
             expected_fields=data.get("expected_fields", {}),
             expected_route=data.get("expected_route"),
+            group=data.get("group"),
+            absent_fields=data.get("absent_fields", []),
         )
 
 

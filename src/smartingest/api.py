@@ -13,11 +13,14 @@ job record, hands it to the background worker, and returns. The client polls
 
 from __future__ import annotations
 
+import asyncio
+import secrets
 import uuid
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 
 from smartingest.config import get_settings
 from smartingest.guardrails import FileValidationError, validate_upload
@@ -34,6 +37,33 @@ from smartingest.tracing import configure_tracing
 from smartingest.worker import PipelineWorker
 
 logger = get_logger(__name__)
+
+
+def purge_expired(store: JobStore, upload_dir: Path, minutes: int) -> int:
+    """Delete finished jobs older than ``minutes``, with their uploaded files."""
+    expired = store.delete_finished(datetime.now(UTC) - timedelta(minutes=minutes))
+    for job_id in expired:
+        for path in upload_dir.glob(f"{job_id}*"):
+            path.unlink(missing_ok=True)
+    if expired:
+        logger.info("Deleted %d expired job(s).", len(expired))
+    return len(expired)
+
+
+async def _purge_loop(store: JobStore, upload_dir: Path, minutes: int) -> None:
+    while True:
+        try:
+            await asyncio.to_thread(purge_expired, store, upload_dir, minutes)
+        except Exception:  # keep deleting later even if one round fails
+            logger.exception("Purging expired jobs failed.")
+        await asyncio.sleep(60)
+
+
+def require_api_key(request: Request, x_api_key: str | None = Header(default=None)) -> None:
+    """Reject the request unless it carries the configured key, if one is set."""
+    expected = request.app.state.settings.smartingest_api_key
+    if expected and not secrets.compare_digest((x_api_key or "").encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Missing or wrong X-API-Key header.")
 
 
 @asynccontextmanager
@@ -53,9 +83,18 @@ async def lifespan(app: FastAPI):
     app.state.upload_dir.mkdir(parents=True, exist_ok=True)
     app.state.worker.recover(app.state.upload_dir)
     logger.info("SmartIngest API started (mock_llm=%s).", settings.use_mock_llm)
+    purge = None
+    if settings.smartingest_retention_minutes:
+        purge = asyncio.create_task(
+            _purge_loop(
+                app.state.store, app.state.upload_dir, settings.smartingest_retention_minutes
+            )
+        )
     try:
         yield
     finally:
+        if purge:
+            purge.cancel()
         app.state.worker.shutdown()
         app.state.store.close()
         logger.info("SmartIngest API shut down.")
@@ -75,7 +114,7 @@ async def healthz() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/upload", response_model=UploadResponse)
+@app.post("/upload", response_model=UploadResponse, dependencies=[Depends(require_api_key)])
 async def upload(request: Request, file: UploadFile = File(...)) -> UploadResponse:
     """Accept a document and enqueue it for processing.
 
@@ -137,7 +176,9 @@ async def upload(request: Request, file: UploadFile = File(...)) -> UploadRespon
     return UploadResponse(job_id=job_id, status=JobStatus.QUEUED, filename=file.filename)
 
 
-@app.get("/status/{job_id}", response_model=StatusResponse)
+@app.get(
+    "/status/{job_id}", response_model=StatusResponse, dependencies=[Depends(require_api_key)]
+)
 def status(job_id: str) -> StatusResponse:
     """Return the current status of a job."""
     store: JobStore = app.state.store
@@ -155,7 +196,9 @@ def status(job_id: str) -> StatusResponse:
     )
 
 
-@app.get("/results/{job_id}", response_model=PipelineResult)
+@app.get(
+    "/results/{job_id}", response_model=PipelineResult, dependencies=[Depends(require_api_key)]
+)
 def results(job_id: str) -> PipelineResult:
     """Return the full pipeline result, or 404/409 if not ready."""
     store: JobStore = app.state.store

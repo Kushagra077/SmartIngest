@@ -30,8 +30,11 @@ class Settings(BaseSettings):
     # retired, rate-limited, overloaded or too slow. Comma-separated.
     gemini_model_fallbacks: str = "gemini-3.8-flash,gemini-3.6-flash"
     # Per-request limit before moving to the next model. The API rejects
-    # deadlines shorter than 10 seconds.
-    gemini_timeout_seconds: float = Field(default=30.0, ge=10.0)
+    # deadlines shorter than 10 seconds. A 6-page invoice can need about 30.
+    gemini_timeout_seconds: float = Field(default=60.0, ge=10.0)
+    # Space out calls to the primary model to stay under a per-minute quota, e.g.
+    # 15 on the free tier of gemini-3.5-flash-lite; 0 means no pacing.
+    gemini_requests_per_minute: int = Field(default=0, ge=0)
 
     # --- LangSmith ---
     langsmith_tracing: bool = False
@@ -57,6 +60,12 @@ class Settings(BaseSettings):
     smartingest_rate_limit_enabled: bool = True
     smartingest_rate_limit_per_minute: int = 10  # per client IP
     smartingest_rate_limit_per_day: int = 200  # global cap across all clients
+
+    # --- Public deployment ---
+    # When set, every endpoint except /healthz needs it in the X-API-Key header.
+    smartingest_api_key: str | None = None
+    # Delete finished jobs and their files after this many minutes; 0 keeps them.
+    smartingest_retention_minutes: int = Field(default=0, ge=0)
 
     # --- Frontend ---
     smartingest_api_url: str = "http://localhost:8000"

@@ -1,0 +1,808 @@
+{
+  "date": "2026-12-29",
+  "dataset": "data/eval/public_invoices.jsonl",
+  "model": "gemini-3.5-flash-lite",
+  "n": 60,
+  "errors": 1,
+  "classification_accuracy": 1.0,
+  "routing_accuracy": null,
+  "field_precision": 0.983,
+  "field_recall": 0.976,
+  "field_f1": 0.979,
+  "usage": {
+    "mean_cost_usd": 0.00478,
+    "mean_tokens_in": 3009,
+    "mean_tokens_out": 1277,
+    "p50_seconds": 9.9,
+    "p95_seconds": 58.9,
+    "calls_by_model": {
+      "gemini-3.5-flash-lite": 175,
+      "gemini-3.6-flash": 4
+    }
+  },
+  "accuracy_by_field": {
+    "vendor_name": "59/59 (100%)",
+    "invoice_number": "57/57 (100%)",
+    "invoice_date": "58/59 (98%)",
+    "currency": "57/59 (97%)",
+    "subtotal": "56/59 (95%)",
+    "tax_amount": "57/59 (97%)",
+    "total_amount": "56/59 (95%)",
+    "due_date": "51/51 (100%)"
+  },
+  "accuracy_by_group": {
+    "clean": "76/76 (100%)",
+    "photo": "95/96 (99%)",
+    "scan": "48/48 (100%)",
+    "currency": "40/48 (83%)",
+    "tax": "46/48 (96%)",
+    "freight": "40/40 (100%)",
+    "multipage": "24/24 (100%)",
+    "handwritten": "38/38 (100%)",
+    "hard": "44/44 (100%)"
+  },
+  "per_example": [
+    {
+      "name": "clean-za-code-zebra",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "clean-gb-mono-plain",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.99
+    },
+    {
+      "name": "clean-us-overpaid-invoice",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "reject",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "clean-na-bulk-consumables",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "clean-fr-right-header",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "clean-us-shipping-and-discount",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "clean-de-grid-eu-decimals",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "clean-zm-banner",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "clean-us-landscape",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.99
+    },
+    {
+      "name": "clean-us-with-shipping",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "photo-rotate-small-mild",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "photo-defocus-blur-moderate",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.92
+    },
+    {
+      "name": "photo-jpeg-severe",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "photo-low-light-mild",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "photo-combo-moderate",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "photo-annotations-severe",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "photo-annotations-mild",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "photo-orientation-moderate",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 0.875,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {
+        "invoice_date": {
+          "expected": "2025-12-06",
+          "got": "2025-06-12"
+        }
+      },
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "photo-coffee-stain-severe",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "photo-coffee-stain-mild",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "photo-jpeg-moderate",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "photo-crumple-severe",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "scan-punch-holes-mild",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.99
+    },
+    {
+      "name": "scan-grayscale-scan-moderate",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "scan-fax-severe",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "scan-fax-mild",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "scan-punch-holes-moderate",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "scan-grayscale-scan-severe",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "currency-eur-1",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "currency-dual-usd-nad-4",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 0.533,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {
+        "currency": {
+          "expected": "NAD",
+          "got": "USD"
+        },
+        "subtotal": {
+          "expected": 3581.1,
+          "got": 194.71
+        },
+        "tax_amount": {
+          "expected": 0.0,
+          "got": null
+        },
+        "total_amount": {
+          "expected": 3581.1,
+          "got": 194.71
+        }
+      },
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "currency-zmw-1",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "currency-multi-line-nad",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "currency-nad-2",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "currency-dual-eur-nad-2",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 0.533,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {
+        "currency": {
+          "expected": "NAD",
+          "got": "EUR"
+        },
+        "subtotal": {
+          "expected": 3247.51,
+          "got": 162.48
+        },
+        "tax_amount": {
+          "expected": 0.0,
+          "got": null
+        },
+        "total_amount": {
+          "expected": 3247.51,
+          "got": 162.48
+        }
+      },
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "tax-exclusive-vat-column-za",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "tax-inclusive-total-na",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 0.933,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {
+        "subtotal": {
+          "expected": 6364.93,
+          "got": null
+        }
+      },
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "tax-withholding-na",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 0.875,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {
+        "total_amount": {
+          "expected": 10420.46,
+          "got": 9514.33
+        }
+      },
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "tax-exclusive-vat-column-gb",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "tax-zero-rated-za",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "tax-sage-subtotal-after-vat-2",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "freight-carrier-us-2",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "freight-clearing-za-6",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "freight-trip-reference-1",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "freight-clearing-na-3",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "freight-trip-reference-4",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "multipage-3p-gb-4",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "multipage-4p-za-5",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "multipage-3p-na-3",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "multipage-6p-za-8",
+      "error": "extraction_failed: All Gemini models exhausted (gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash): 504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}"
+    },
+    {
+      "name": "handwritten-invoice-book-neat-1",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "handwritten-invoice-book-poor-6",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "handwritten-invoice-book-neat-2",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "handwritten-invoice-book-average-5",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "handwritten-invoice-book-poor-8",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "hard-total-inflated",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "reject",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "hard-po-beside-invoice-number-2",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    },
+    {
+      "name": "hard-missing-invoice-number-2",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "reject",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "hard-missing-invoice-number-1",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "reject",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.98
+    },
+    {
+      "name": "hard-wrong-vat-amount",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.99
+    },
+    {
+      "name": "hard-po-beside-invoice-number-1",
+      "classification_ok": true,
+      "routing_ok": null,
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95
+    }
+  ],
+  "timeout_seconds": 30
+}

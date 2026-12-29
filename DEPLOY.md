@@ -39,10 +39,13 @@ GEMINI_MODEL_FALLBACKS=gemini-3.8-flash,gemini-3.6-flash
 | `GEMINI_API_KEY` | Real-LLM mode only | Set as a **secret**, never commit it. |
 | `SMARTINGEST_MOCK_LLM` | — | `true` runs offline (no key, no cost). |
 | `GEMINI_MODEL` / `GEMINI_MODEL_FALLBACKS` | — | Primary + ordered backups; auto-failover on retired, rate-limited, overloaded or slow models. |
-| `GEMINI_TIMEOUT_SECONDS` | — | Per-model request limit (default 30, minimum 10). |
+| `GEMINI_TIMEOUT_SECONDS` | — | Per-model request limit (default 60, minimum 10). |
 | `SMARTINGEST_RATE_LIMIT_PER_MINUTE` | — | Per-IP cap (default 10). |
 | `SMARTINGEST_RATE_LIMIT_PER_DAY` | — | **Global** daily cap that protects the free tier (default 200). |
 | `SMARTINGEST_API_URL` | UI only | Public URL of the API service (see below). |
+| `SMARTINGEST_API_KEY` | Public deployments | Same value on both services; the API then refuses requests without it. |
+| `SMARTINGEST_RETENTION_MINUTES` | — | Delete finished jobs and files after this long (default 0, keep). |
+| `GEMINI_REQUESTS_PER_MINUTE` | — | Space out model calls to stay under a quota (default 0, off). |
 
 > **Spend guard:** on a public demo, keep `SMARTINGEST_RATE_LIMIT_PER_DAY`
 > conservative. It caps total uploads/day across *all* visitors, so the Gemini
@@ -50,23 +53,30 @@ GEMINI_MODEL_FALLBACKS=gemini-3.8-flash,gemini-3.6-flash
 
 ---
 
-## 3. Render / Railway (two services)
+## 3. Render (free, two services)
 
-Both platforms can build the included `Dockerfile`. Create **two services** from
-the same repo:
+[`render.yaml`](render.yaml) describes both services, so there is nothing to fill in by
+hand except the Gemini key:
 
-**Backend (`smartingest-api`)**
-- Build: Dockerfile
-- Start command: `uvicorn smartingest.api:app --app-dir src --host 0.0.0.0 --port $PORT`
-- Secrets/env: `GEMINI_API_KEY`, `SMARTINGEST_MOCK_LLM=false`, rate-limit vars
-- Note its public URL, e.g. `https://smartingest-api.onrender.com`
+1. Push the repo to GitHub.
+2. In Render: **New > Blueprint**, pick the repo, and paste `GEMINI_API_KEY` when asked.
+3. Open the `smartingest-ui` URL.
 
-**Frontend (`smartingest-ui`)**
-- Build: Dockerfile
-- Start command: `streamlit run src/frontend/streamlit_app.py --server.port $PORT --server.address 0.0.0.0`
-- Env: `SMARTINGEST_API_URL=https://smartingest-api.onrender.com` (the backend URL above)
+What the blueprint sets for a public demo:
 
-The frontend is just a client; only the **backend** needs the Gemini key.
+| Setting | Value | Why |
+|---|---|---|
+| `SMARTINGEST_API_KEY` | generated, shared by both services | only the UI can use the API |
+| `SMARTINGEST_RATE_LIMIT_PER_DAY` | 50 uploads | protects the Gemini quota |
+| `GEMINI_REQUESTS_PER_MINUTE` | 14 | the free tier of 3.5 Flash-Lite allows 15 |
+| `SMARTINGEST_RETENTION_MINUTES` | 30 | uploads and results are deleted |
+| `SMARTINGEST_DEMO` | `true` | asks visitors not to upload confidential files |
+
+Free services sleep after 15 idle minutes. The first visit then takes a minute or two, and
+jobs and the daily count start over, because the free disk is not kept.
+
+Railway works too: create the same two services from the `Dockerfile` with the commands and
+variables in `render.yaml`.
 
 ---
 
@@ -90,7 +100,7 @@ refactored to call the pipeline in-process — ask and I'll wire it up.)
 ## 5. Pre-deploy checklist
 
 ```bash
-make test                                        # 100 tests, all offline
+make test                                        # all offline
 uv run python -m smartingest.eval.runner --mock  # eval gate, no API spend
 docker compose up --build                        # smoke-test both services
 ```

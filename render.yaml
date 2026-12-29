@@ -1,0 +1,49 @@
+# Render Blueprint for the public demo: two free web services from one image.
+# In Render: New > Blueprint > pick this repo, then paste GEMINI_API_KEY when asked.
+# Free services sleep after 15 idle minutes, so the first visit takes a minute or two.
+services:
+  - type: web
+    name: smartingest-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    dockerCommand: uvicorn smartingest.api:app --app-dir src --host 0.0.0.0 --port 8000
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: GEMINI_API_KEY
+        sync: false # asked for once in the dashboard, never stored here
+      - key: SMARTINGEST_API_KEY
+        generateValue: true
+      - key: SMARTINGEST_MOCK_LLM
+        value: "false"
+      - key: GEMINI_REQUESTS_PER_MINUTE
+        value: 14
+      - key: SMARTINGEST_RATE_LIMIT_PER_DAY
+        value: 50
+      - key: SMARTINGEST_RETENTION_MINUTES
+        value: 30
+      - key: SMARTINGEST_MAX_FILE_SIZE_MB
+        value: 5
+
+  - type: web
+    name: smartingest-ui
+    runtime: docker
+    plan: free
+    healthCheckPath: /_stcore/health
+    dockerCommand: streamlit run src/frontend/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    envVars:
+      - key: PORT
+        value: 8501
+      - key: SMARTINGEST_DEMO
+        value: "true"
+      - key: SMARTINGEST_API_URL
+        fromService:
+          type: web
+          name: smartingest-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: SMARTINGEST_API_KEY
+        fromService:
+          type: web
+          name: smartingest-api
+          envVarKey: SMARTINGEST_API_KEY

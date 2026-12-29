@@ -124,3 +124,69 @@ def test_run_evaluation_end_to_end(monkeypatch):
     # In mock mode the heuristics handle the curated set perfectly.
     assert report.classification_accuracy == 1.0
     assert report.routing_accuracy == 1.0
+
+
+def _invoice_example(name, group, absent=()):
+    return EvalExample(
+        name=name, file="x", mime_type="text/plain", expected_type="invoice",
+        expected_fields={"vendor_name": "Acme, Corp.", "total_amount": 100.0},
+        absent_fields=list(absent), group=group,
+    )
+
+
+def test_report_breaks_accuracy_down_and_lists_mistakes():
+    good = PipelineResult(
+        job_id="a",
+        document_type=DocumentType.INVOICE,
+        fields=ExtractedFields(vendor_name="ACME Corp", total_amount=100.0),
+    )
+    bad = PipelineResult(
+        job_id="b",
+        document_type=DocumentType.INVOICE,
+        fields=ExtractedFields(vendor_name="Acme Corp", total_amount=10.0, invoice_number="7"),
+    )
+    report = evaluate_all(
+        [
+            (_invoice_example("a", "clean"), good),
+            (_invoice_example("b", "photo", absent=["invoice_number"]), bad),
+        ]
+    )
+    d = report.as_dict()
+    assert d["accuracy_by_field"] == {"vendor_name": "2/2 (100%)", "total_amount": "1/2 (50%)"}
+    assert d["accuracy_by_group"] == {"clean": "2/2 (100%)", "photo": "1/2 (50%)"}
+    assert report.per_example[1]["wrong_fields"] == {
+        "total_amount": {"expected": 100.0, "got": 10.0},
+        "invoice_number": {"expected": None, "got": "7"},  # not in the document
+    }
+    assert report.field_score.false_positive == 2
+
+
+def test_failed_documents_are_reported_but_not_scored():
+    ok = PipelineResult(
+        job_id="a",
+        document_type=DocumentType.INVOICE,
+        fields=ExtractedFields(vendor_name="Acme Corp", total_amount=100.0),
+    )
+    down = PipelineResult(job_id="b", error="all models exhausted")
+    report = evaluate_all(
+        [(_invoice_example("a", "clean"), ok), (_invoice_example("b", "clean"), down)]
+    )
+    d = report.as_dict()
+    assert (d["n"], d["errors"], d["classification_accuracy"], d["field_f1"]) == (2, 1, 1.0, 1.0)
+
+
+def test_failed_document_gets_one_more_try(monkeypatch):
+    from smartingest.eval import runner
+
+    seen = []
+
+    def flaky(name, file, mime):
+        seen.append(name)
+        error = "outage" if seen.count(name) == 1 and name == "invoice_acme" else None
+        return PipelineResult(job_id=name, error=error)
+
+    monkeypatch.setattr(runner, "run_pipeline", flaky)
+    report = runner.run_evaluation(workers=3)
+    assert report.errors == 0
+    assert seen.count("invoice_acme") == 2
+    assert len(seen) == 6

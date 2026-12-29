@@ -33,3 +33,6 @@ data/uploads/
 # CLAUDE.md
 CLAUDE.md
 .claude/
+
+# Public eval documents: run scripts/fetch_public_invoices.py
+data/eval/public/

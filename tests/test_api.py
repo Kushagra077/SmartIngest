@@ -140,3 +140,39 @@ def test_restart_runs_queued_jobs_and_flags_interrupted_ones(tmp_path, monkeypat
     assert midway["status"] == JobStatus.FAILED.value
     assert midway["route"] == "flag_for_review"
     assert "restart" in midway["error"]
+
+
+def test_api_key_is_required_when_configured(client):
+    client.app.state.settings.smartingest_api_key = "s3cret"
+    try:
+        files = {"file": ("a.txt", b"INVOICE", "text/plain")}
+        assert client.post("/upload", files=files).status_code == 401
+        wrong = {"X-API-Key": "nope"}
+        assert client.get("/status/x", headers=wrong).status_code == 401
+        assert client.get("/results/x", headers=wrong).status_code == 401
+        assert client.get("/healthz").status_code == 200
+        right = {"X-API-Key": "s3cret"}
+        assert client.get("/results/x", headers=right).status_code == 404
+        assert client.post("/upload", files=files, headers=right).status_code == 200
+    finally:
+        client.app.state.settings.smartingest_api_key = None
+
+
+def test_expired_jobs_and_their_files_are_deleted(tmp_path):
+    from smartingest.api import purge_expired
+    from smartingest.models import PipelineResult
+    from smartingest.store import JobStore
+
+    store = JobStore(str(tmp_path / "jobs.db"))
+    for job_id in ("done", "waiting"):
+        store.create(job_id, "a.txt")
+        (tmp_path / f"{job_id}.txt").write_text("private")
+    store.save_result("done", PipelineResult(job_id="done"))
+
+    assert purge_expired(store, tmp_path, minutes=5) == 0  # too recent
+    assert purge_expired(store, tmp_path, minutes=0) == 1
+    assert not store.exists("done")
+    assert not (tmp_path / "done.txt").exists()
+    assert store.exists("waiting")  # unfinished jobs are never deleted
+    assert (tmp_path / "waiting.txt").exists()
+    store.close()
