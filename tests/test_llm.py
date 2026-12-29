@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from smartingest.config import Settings
 from smartingest.llm import (
@@ -11,6 +12,7 @@ from smartingest.llm import (
     MockLLMClient,
     _fields_from_payload,
     _safe_json_loads,
+    get_llm_client,
 )
 from smartingest.models import DocumentType, ExtractedFields
 
@@ -91,18 +93,46 @@ def _client_with(behaviour, models):
 
 
 def test_model_chain_dedups_and_orders():
-    s = Settings(gemini_model="gemini-2.0-flash", gemini_model_fallbacks="gemini-1.5-flash, gemini-2.0-flash ,x")
-    assert s.gemini_model_chain == ["gemini-2.0-flash", "gemini-1.5-flash", "x"]
+    s = Settings(gemini_model="primary", gemini_model_fallbacks="backup, primary ,x")
+    assert s.gemini_model_chain == ["primary", "backup", "x"]
 
 
-def test_gemini_fails_over_on_quota(tmp_path):
+def test_default_model_chain(monkeypatch):
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL_FALLBACKS", raising=False)
+    s = Settings(_env_file=None)
+    assert s.gemini_model_chain == [
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-3.6-flash",
+    ]
+
+
+def _unavailable_errors():
+    """Every failure that should move on to the next model."""
+    import httpx
     from google.genai import errors
 
+    return [
+        errors.ClientError(404, {"error": {"status": "NOT_FOUND"}}),
+        errors.ClientError(429, {"error": {"status": "RESOURCE_EXHAUSTED"}}),
+        errors.ServerError(503, {"error": {"status": "UNAVAILABLE"}}),
+        errors.ServerError(504, {"error": {"status": "DEADLINE_EXCEEDED"}}),
+        httpx.ReadTimeout("timed out"),
+        httpx.ConnectTimeout("timed out"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    _unavailable_errors(),
+    ids=["404", "429", "503", "504", "read-timeout", "connect-timeout"],
+)
+def test_gemini_fails_over_when_model_unavailable(tmp_path, failure):
     doc = tmp_path / "d.txt"
     doc.write_text("INVOICE", encoding="utf-8")
-    quota = errors.ClientError(429, {"error": {"status": "RESOURCE_EXHAUSTED"}})
     client = _client_with(
-        {"primary": quota, "backup": '{"document_type": "invoice", "confidence": 0.9}'},
+        {"primary": failure, "backup": '{"document_type": "invoice", "confidence": 0.9}'},
         models=["primary", "backup"],
     )
 
@@ -138,6 +168,40 @@ def test_gemini_raises_when_all_models_exhausted(tmp_path):
     with pytest.raises(LLMError, match="exhausted"):
         client.classify(str(doc), "text/plain")
     assert client._client.models.calls == ["a", "b"]
+
+
+def test_gemini_raises_when_every_model_times_out(tmp_path):
+    import httpx
+
+    doc = tmp_path / "d.txt"
+    doc.write_text("INVOICE", encoding="utf-8")
+    slow = httpx.ReadTimeout("timed out")
+    client = _client_with({"a": slow, "b": slow}, models=["a", "b"])
+
+    with pytest.raises(LLMError, match="exhausted.*timed out"):
+        client.classify(str(doc), "text/plain")
+    assert client._client.models.calls == ["a", "b"]
+
+
+def test_configured_timeout_reaches_the_sdk_in_milliseconds(monkeypatch):
+    from google import genai
+
+    seen = {}
+    monkeypatch.setattr(genai, "Client", lambda **kwargs: seen.update(kwargs))
+    get_llm_client(
+        Settings(
+            _env_file=None,
+            gemini_api_key="test-key",
+            smartingest_mock_llm=False,
+            gemini_timeout_seconds=45,
+        )
+    )
+    assert seen["http_options"].timeout == 45_000
+
+
+def test_timeout_below_api_minimum_is_rejected():
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, gemini_timeout_seconds=5)
 
 
 def test_fields_from_payload_salvages_malformed_field():

@@ -180,19 +180,28 @@ def _schema_for(document_type: DocumentType) -> dict:
 
 
 # HTTP status codes that warrant failing over to a backup model rather than
-# giving up: 429 (rate limit / quota exhausted), 503 (model overloaded).
-_FAILOVER_CODES = frozenset({429, 503})
+# giving up: 404 (model retired or not found), 429 (rate limit / quota
+# exhausted), 503 (model overloaded), 504 (server-side deadline exceeded).
+_FAILOVER_CODES = frozenset({404, 429, 503, 504})
+
+# Mirrors the ``gemini_timeout_seconds`` default in :mod:`smartingest.config`.
+_DEFAULT_TIMEOUT_SECONDS = 30.0
 
 
 class GeminiClient:
     """Real Gemini-backed client using the ``google-genai`` SDK.
 
     Accepts an ordered list of models and transparently fails over to the next
-    one when the current model is rate-limited or overloaded, so a quota cap on
-    the primary model doesn't take the whole pipeline down.
+    one when the current model is retired, rate-limited, overloaded or too slow,
+    so losing the primary model doesn't take the whole pipeline down.
     """
 
-    def __init__(self, api_key: str, models: str | list[str]) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        models: str | list[str],
+        timeout_seconds: float = _DEFAULT_TIMEOUT_SECONDS,
+    ) -> None:
         try:
             from google import genai  # type: ignore
         except ImportError as exc:  # pragma: no cover - import guard
@@ -200,8 +209,14 @@ class GeminiClient:
                 "google-genai is not installed; run `pip install google-genai`"
             ) from exc
 
+        from google.genai import types  # type: ignore
+
         self._genai = genai
-        self._client = genai.Client(api_key=api_key)
+        # The SDK takes milliseconds. Without this a hung request never returns.
+        self._client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=int(timeout_seconds * 1000)),
+        )
         self._models = [models] if isinstance(models, str) else list(models)
         if not self._models:
             raise LLMError("GeminiClient requires at least one model.")
@@ -224,10 +239,15 @@ class GeminiClient:
     def _generate_json(self, prompt: str, file_path: str, mime_type: str) -> dict:
         """Call Gemini requesting a JSON response, failing over across models.
 
-        Tries each model in order. On a rate-limit/overload error it moves to
-        the next model; any other error aborts immediately. If every model is
-        exhausted the last failover error is surfaced as an :class:`LLMError`.
+        Tries each model in order. It moves to the next model on a
+        ``_FAILOVER_CODES`` status or a timeout; any other error aborts
+        immediately. If every model is exhausted the last failover error is
+        surfaced as an :class:`LLMError`.
+
+        Timeouts fail over because a stalled model is as unavailable as an
+        overloaded one, and these read-only calls are safe to repeat.
         """
+        import httpx
         from google.genai import errors, types  # type: ignore
 
         part = self._read_part(file_path, mime_type)
@@ -254,6 +274,10 @@ class GeminiClient:
                     last_error = exc
                     continue
                 raise LLMError(f"Gemini request failed on {model}: {exc}") from exc
+            except httpx.TimeoutException as exc:
+                logger.warning("Model %s timed out; failing over to next model.", model)
+                last_error = exc
+                continue
             except Exception as exc:  # pragma: no cover - network failure path
                 raise LLMError(f"Gemini request failed on {model}: {exc}") from exc
 
@@ -488,4 +512,8 @@ def get_llm_client(settings: Settings) -> LLMClient:
         return MockLLMClient()
     chain = settings.gemini_model_chain
     logger.info("Using GeminiClient with model chain: %s", " -> ".join(chain))
-    return GeminiClient(api_key=settings.gemini_api_key, models=chain)
+    return GeminiClient(
+        api_key=settings.gemini_api_key,
+        models=chain,
+        timeout_seconds=settings.gemini_timeout_seconds,
+    )

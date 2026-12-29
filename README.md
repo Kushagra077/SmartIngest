@@ -91,7 +91,8 @@ In `.env`, set:
 ```ini
 SMARTINGEST_MOCK_LLM=false
 GEMINI_API_KEY=your-key-here
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL_FALLBACKS=gemini-3.1-flash-lite,gemini-3.6-flash
 ```
 
 The CLI and the evaluation runner honour this configured mode. To force the
@@ -109,9 +110,10 @@ Two safeguards make the pipeline safe to expose as a public, real-Gemini demo
 on a free tier — should you choose to host one:
 
 - **Automatic model fallback** — `GEMINI_MODEL_FALLBACKS` lists ordered backup
-  models. When the primary is rate-limited or overloaded (HTTP 429 / 503), the
-  client transparently fails over to the next model, so a quota cap on one model
-  doesn't take the pipeline down.
+  models. When a model is retired, rate-limited, overloaded or slow (HTTP 404 /
+  429 / 503 / 504, or no reply within `GEMINI_TIMEOUT_SECONDS`), the client
+  transparently fails over to the next one, so losing one model doesn't take the
+  pipeline down.
 - **Rate limiting** — `/upload` enforces a per-client per-minute cap *and* a
   **global daily cap** (`SMARTINGEST_RATE_LIMIT_PER_DAY`). The global cap is the
   quota ceiling: it bounds total LLM calls per day across all visitors so a

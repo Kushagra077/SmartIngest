@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,10 +25,13 @@ class Settings(BaseSettings):
 
     # --- Gemini ---
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.0-flash"
-    # Ordered backup models tried (in order) when the primary is rate-limited or
-    # overloaded — keeps the demo alive on a free tier. Comma-separated.
-    gemini_model_fallbacks: str = "gemini-1.5-flash,gemini-1.5-flash-8b"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # Ordered backup models tried (in order) when the primary is unavailable:
+    # retired, rate-limited, overloaded or too slow. Comma-separated.
+    gemini_model_fallbacks: str = "gemini-3.1-flash-lite,gemini-3.6-flash"
+    # Per-request limit before moving to the next model. The API rejects
+    # deadlines shorter than 10 seconds.
+    gemini_timeout_seconds: float = Field(default=30.0, ge=10.0)
 
     # --- LangSmith ---
     langsmith_tracing: bool = False
