@@ -216,3 +216,38 @@ def test_fields_from_payload_salvages_malformed_field():
     assert fields.vendor_name == "Acme Corp"
     assert fields.line_items == []
     assert confidence == 0.9
+
+
+def _reply(text, finish_reason):
+    from google.genai import types
+
+    candidate = types.Candidate(finish_reason=finish_reason)
+    return type("R", (), {"text": text, "candidates": [candidate]})()
+
+
+def _transcribing_client(response):
+    client = GeminiClient(api_key="test-key", models=["primary"])
+    models = type("M", (), {"generate_content": lambda self, **kwargs: response})()
+    client._client = type("FakeClient", (), {"models": models})()
+    return client
+
+
+def test_gemini_transcribe_returns_complete_text(tmp_path):
+    from google.genai import types
+
+    doc = tmp_path / "d.png"
+    doc.write_bytes(b"png")
+    client = _transcribing_client(_reply("Total: 5", types.FinishReason.STOP))
+
+    assert client.transcribe(str(doc), "image/png") == "Total: 5"
+
+
+def test_gemini_transcribe_rejects_cut_off_text(tmp_path):
+    from google.genai import types
+
+    doc = tmp_path / "d.png"
+    doc.write_bytes(b"png")
+    client = _transcribing_client(_reply("Total", types.FinishReason.MAX_TOKENS))
+
+    with pytest.raises(LLMError, match="incomplete"):
+        client.transcribe(str(doc), "image/png")

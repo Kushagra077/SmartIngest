@@ -126,7 +126,7 @@ keyword/regex heuristics.
 Why this matters:
 
 - The pipeline **never hard-fails for lack of credentials.**
-- The full test-suite (90 tests, including the end-to-end graph and API flows)
+- The full test-suite (100 tests, including the end-to-end graph and API flows)
   runs in CI with **no API key and no network.**
 - Reviewers can clone, `make install && make test && make run` and see real
   output in seconds.
@@ -185,14 +185,13 @@ points:
    must appear in the source text. Ungrounded values are `warning`-severity and
    route the document to **flag-for-review**.
 
-> **Scope note (text vs. vision):** the injection/PII/grounding scanners operate
-> on *text* documents. Images and PDFs are read by the vision model directly, so
-> their byte content is deliberately skipped (`guardrails/source.py` returns
-> empty for binary, preventing false findings). Injection text *rendered inside
-> an image/scan* is therefore not caught by the regex scanner, so these documents
-> get a "guardrails skipped" warning and, while guardrails are enabled, are never
-> auto-approved. Scanning them
-> needs the model-based / vision-aware guard in the upgrade path below.
+> **Scope note (text vs. vision):** the injection and PII scanners work on text.
+> For a PDF or image, `guardrail_node` first asks the model to write out all of
+> its text, in a separate call, and scans that. If the reply fails, is cut off or
+> is empty, the document gets a "guardrails skipped" warning and, while
+> guardrails are enabled, is never auto-approved. The transcript comes from a
+> model reading untrusted input, so it can be misled into omitting text. The
+> grounding check still skips PDFs and images.
 
 All findings are typed `SecurityFinding` objects carried in `AgentState` and
 surfaced in `PipelineResult.security_findings`, so the Router can fold security

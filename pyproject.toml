@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "smartingest"
 version = "0.1.0"
 description = "Agentic document intelligence pipeline (classify, extract, validate, route)."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.md"
 dependencies = [
     # --- Core orchestration ---
