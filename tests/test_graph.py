@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from smartingest.agents import classifier, extractor
+import pytest
+
+from smartingest.agents import classifier, extractor, router
+from smartingest.config import Settings
 from smartingest.graph import run_pipeline
-from smartingest.llm import LLMError
+from smartingest.llm import LLMError, MockLLMClient
 from smartingest.models import (
     ClassificationResult,
     DocumentType,
@@ -86,3 +89,82 @@ def test_pipeline_stops_when_a_retry_fails(sample_invoice, monkeypatch):
     assert result.route == RouteDecision.REJECT
     assert "all models unavailable" in result.error
     assert result.fields.vendor_name == "Acme Corp"  # first attempt is kept
+
+
+# (filename, declared MIME type, bytes). The ASCII PDF has no NUL bytes and
+# reads like a clean invoice if it is mistaken for text.
+_ASCII_PDF = (
+    b"%PDF-1.4\n% INVOICE\nVendor: Acme Corp\nInvoice #: INV-1\n"
+    b"Date: 2026-01-15\n1 x Item @ $5.00 = $5.00\nTotal: $5.00\n%%EOF\n"
+)
+_UNSCANNABLE = [
+    ("scan.png", "image/png", b"\x89PNG\r\n\x1a\n\x00\x00binary"),
+    ("scan.pdf", "application/pdf", _ASCII_PDF),
+    ("renamed.txt", "text/plain", _ASCII_PDF),
+]
+_IDS = ["png", "ascii-pdf", "pdf-labelled-as-text"]
+
+
+class _ConfidentClient:
+    """Stands in for a real model that reads the document perfectly."""
+
+    def __init__(self, total=100.0):
+        self.total = total
+
+    def classify(self, file_path, mime_type):
+        return ClassificationResult(document_type=DocumentType.INVOICE, confidence=0.99)
+
+    def extract(self, file_path, mime_type, document_type):
+        fields = ExtractedFields(
+            vendor_name="Acme Corp",
+            invoice_number="INV-1",
+            invoice_date="2026-01-15",
+            total_amount=self.total,
+        )
+        return fields, 0.99
+
+
+def _use(monkeypatch, client, *, mock_mode):
+    for module in (classifier, extractor):
+        monkeypatch.setattr(module, "get_llm_client", lambda settings: client)
+    settings = Settings(
+        _env_file=None, smartingest_mock_llm=mock_mode, gemini_api_key="test-key"
+    )
+    monkeypatch.setattr(router, "get_settings", lambda: settings)
+
+
+@pytest.mark.parametrize("name,mime,data", _UNSCANNABLE, ids=_IDS)
+def test_unscannable_document_is_never_auto_approved(tmp_path, monkeypatch, name, mime, data):
+    _use(monkeypatch, _ConfidentClient(), mock_mode=False)
+    doc = tmp_path / name
+    doc.write_bytes(data)
+
+    result = run_pipeline("job-5", str(doc), mime)
+
+    assert result.route == RouteDecision.FLAG_FOR_REVIEW
+    assert "Guardrails skipped" in result.route_reason
+
+
+def test_over_cap_pdf_still_says_guardrails_were_skipped(tmp_path, monkeypatch):
+    _use(monkeypatch, _ConfidentClient(total=10_000_000.0), mock_mode=False)
+    doc = tmp_path / "big.pdf"
+    doc.write_bytes(_ASCII_PDF)
+
+    result = run_pipeline("job-6", str(doc), "application/pdf")
+
+    assert result.route == RouteDecision.FLAG_FOR_REVIEW
+    assert "Guardrails skipped" in result.route_reason
+
+
+@pytest.mark.parametrize("name,mime,data", _UNSCANNABLE, ids=_IDS)
+def test_mock_mode_explains_it_cannot_read_the_file(tmp_path, monkeypatch, name, mime, data):
+    _use(monkeypatch, MockLLMClient(), mock_mode=True)
+    doc = tmp_path / name
+    doc.write_bytes(data)
+
+    result = run_pipeline("job-7", str(doc), mime)
+
+    assert result.route == RouteDecision.FLAG_FOR_REVIEW
+    assert "Mock mode can't read" in result.route_reason
+    assert "GEMINI_API_KEY" in result.route_reason
+    assert result.fields.vendor_name is None  # nothing made up from raw bytes

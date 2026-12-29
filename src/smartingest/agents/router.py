@@ -8,6 +8,7 @@ chooses exactly one of: auto-approve, flag-for-review, or reject-with-reason.
 from __future__ import annotations
 
 from smartingest.config import Settings, get_settings
+from smartingest.guardrails import is_scannable
 from smartingest.logging_config import get_logger
 from smartingest.models import (
     DocumentType,
@@ -20,6 +21,11 @@ from smartingest.state import AgentState
 
 logger = get_logger(__name__)
 
+_MOCK_UNREADABLE_REASON = (
+    "Mock mode can't read PDFs, images or other binary files. Set GEMINI_API_KEY "
+    "and SMARTINGEST_MOCK_LLM=false to process this one. Guardrails were skipped."
+)
+
 
 def route_decision(
     state: AgentState,
@@ -29,13 +35,15 @@ def route_decision(
     """Compute the routing decision and a human-readable reason.
 
     Decision order (first match wins):
-      1. Unknown type or upstream error    -> REJECT
-      2. Prompt-injection (security error)  -> REJECT
-      3. Any error-severity validation issue -> REJECT
-      4. Security warnings (PII/grounding),
-         warnings, amount over the cap, or
+      1. Upstream error                     -> REJECT
+      2. Mock mode and an unreadable file   -> FLAG_FOR_REVIEW
+      3. Unknown type                       -> REJECT
+      4. Prompt-injection (security error)  -> REJECT
+      5. Any error-severity validation issue -> REJECT
+      6. Security warnings (grounding or a skipped scan; not PII),
+         amount over the cap, warnings, or
          borderline confidence              -> FLAG_FOR_REVIEW
-      5. Otherwise                          -> AUTO_APPROVE
+      7. Otherwise                          -> AUTO_APPROVE
     """
     issues = state.get("validation_issues", [])
     errors = [i for i in issues if i.severity == "error"]
@@ -43,7 +51,7 @@ def route_decision(
     security = state.get("security_findings", [])
     security_errors = [s for s in security if s.severity == "error"]
     # PII is informational (it drives redaction, not routing); other security
-    # warnings (e.g. grounding/hallucination) do warrant human review.
+    # warnings (grounding, or a skipped scan) do warrant human review.
     security_warnings = [
         s
         for s in security
@@ -54,6 +62,14 @@ def route_decision(
 
     if state.get("error"):
         return RouteDecision.REJECT, f"Pipeline error: {state['error']}"
+
+    file_path = state.get("file_path")
+    if (
+        settings.use_mock_llm
+        and file_path
+        and not is_scannable(file_path, state.get("mime_type", "text/plain"))
+    ):
+        return RouteDecision.FLAG_FOR_REVIEW, _MOCK_UNREADABLE_REASON
 
     if doc_type == DocumentType.UNKNOWN:
         return RouteDecision.REJECT, "Document type could not be determined."
@@ -72,6 +88,10 @@ def route_decision(
         summary = "; ".join(f"{i.field}: {i.message}" for i in errors)
         return RouteDecision.REJECT, f"Validation errors: {summary}"
 
+    if security_warnings:
+        summary = "; ".join(s.message for s in security_warnings)
+        return RouteDecision.FLAG_FOR_REVIEW, f"Security review required: {summary}"
+
     # Large invoices always need a human, even when otherwise clean.
     max_amount = settings_max_amount(rules)
     if (
@@ -84,10 +104,6 @@ def route_decision(
             RouteDecision.FLAG_FOR_REVIEW,
             f"Invoice total {fields.total_amount} exceeds auto-approve cap {max_amount}.",
         )
-
-    if security_warnings:
-        summary = "; ".join(s.message for s in security_warnings)
-        return RouteDecision.FLAG_FOR_REVIEW, f"Security review required: {summary}"
 
     if warnings:
         summary = "; ".join(f"{i.field}: {i.message}" for i in warnings)
