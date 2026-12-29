@@ -31,7 +31,7 @@ services:
     runtime: docker
     plan: free
     healthCheckPath: /_stcore/health
-    dockerCommand: streamlit run src/frontend/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    dockerCommand: streamlit run src/frontend/streamlit_app.py --server.port 8501 --server.address 0.0.0.0 --server.maxUploadSize 5
     envVars:
       - key: PORT
         value: 8501

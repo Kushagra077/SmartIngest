@@ -3,12 +3,17 @@
 [![CI](https://github.com/Kushagra077/SmartIngest/actions/workflows/ci.yml/badge.svg)](https://github.com/Kushagra077/SmartIngest/actions/workflows/ci.yml)
 &nbsp;![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 &nbsp;![License: MIT](https://img.shields.io/badge/license-MIT-green)
+&nbsp;[![Try it live](https://img.shields.io/badge/try_it-live_demo-brightgreen)](https://smartingest-ui.onrender.com)
 &nbsp;[![Watch the demo](https://img.shields.io/badge/▶_watch-demo_video-red)](https://youtu.be/DgXVG6Zd9wA)
 
 > Upload an invoice, contract, resume or ID. SmartIngest **classifies** it,
 > **extracts** structured fields, **validates** them against your business
 > rules, and **routes** it — auto-approve, flag for review, or reject with a
 > reason — all through a traced, multi-agent [LangGraph](https://langchain-ai.github.io/langgraph/) pipeline.
+
+**[Try the live demo](https://smartingest-ui.onrender.com)** with the bundled samples (it runs on a free
+server, so the first visit can take a minute or two to wake up). On 60 public synthetic invoices it got
+**97.6% of fields right at $0.005 each** ([results and mistakes](#results-on-60-public-invoices-real-gemini)).
 
 [![SmartIngest auto-approving an invoice](demo/01-auto-approve.png)](https://youtu.be/DgXVG6Zd9wA)
 
