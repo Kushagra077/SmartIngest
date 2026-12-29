@@ -91,7 +91,7 @@ def render() -> Image.Image:
     y += 24
     cols = [margin, 430, 560, 690]
     headers = ["Description", "Qty", "Unit Price", "Amount"]
-    for x, h in zip(cols, headers):
+    for x, h in zip(cols, headers, strict=True):
         d.text((x, y), h, font=_font("bold", 18), fill=ink)
     y += 28
     d.line((margin, y, W - margin, y), fill=(210, 210, 210), width=1)

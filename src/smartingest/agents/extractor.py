@@ -1,8 +1,8 @@
 """Extractor agent — pulls structured, Pydantic-typed fields from a document.
 
 Runs after the Classifier. The Validator may route control *back* here for a
-retry when extraction confidence is low; the ``retries`` counter in the state
-tracks how many attempts have been made.
+retry when extraction confidence is low; the ``attempts`` counter in the state
+tracks how many extractions have succeeded.
 """
 
 from __future__ import annotations
@@ -26,12 +26,12 @@ def extractor_node(state: AgentState, llm: LLMClient | None = None) -> AgentStat
 
     Returns:
         A partial state update with ``fields`` and ``extraction_confidence``.
-        The ``retries`` counter is incremented so retry loops are observable.
+        The ``attempts`` counter is incremented so retry loops are observable.
     """
     llm = llm or get_llm_client(get_settings())
     job_id = state.get("job_id", "?")
     doc_type = state.get("document_type", DocumentType.UNKNOWN)
-    retries = state.get("retries", 0)
+    attempts = state.get("attempts", 0)
 
     try:
         fields, confidence = llm.extract(
@@ -39,17 +39,17 @@ def extractor_node(state: AgentState, llm: LLMClient | None = None) -> AgentStat
         )
     except LLMError as exc:
         logger.error("[%s] Extraction failed: %s", job_id, exc)
-        return {"error": f"extraction_failed: {exc}", "retries": retries}
+        return {"error": f"extraction_failed: {exc}", "attempts": attempts}
 
     logger.info(
         "[%s] Extracted fields for %s (confidence=%.2f, attempt=%d)",
         job_id,
         doc_type.value,
         confidence,
-        retries + 1,
+        attempts + 1,
     )
     return {
         "fields": fields,
         "extraction_confidence": confidence,
-        "retries": retries + 1,
+        "attempts": attempts + 1,
     }

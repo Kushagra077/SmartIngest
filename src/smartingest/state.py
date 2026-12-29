@@ -24,7 +24,7 @@ class AgentState(TypedDict, total=False):
     Keys are populated progressively:
       * ``Classifier`` sets ``document_type`` / ``classification_confidence``
       * ``Extractor`` sets ``fields`` / ``extraction_confidence``
-      * ``Validator`` sets ``validation_issues`` and may bump ``retries``
+      * ``Validator`` sets ``validation_issues`` and may loop back for a retry
       * ``Router`` sets ``route`` / ``route_reason``
     """
 
@@ -46,7 +46,7 @@ class AgentState(TypedDict, total=False):
 
     # --- Validator outputs ---
     validation_issues: list[ValidationIssue]
-    retries: int
+    attempts: int
 
     # --- Router outputs ---
     route: RouteDecision

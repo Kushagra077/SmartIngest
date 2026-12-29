@@ -145,7 +145,7 @@ def render_result(result: dict, redact: bool = True) -> None:
             st.write(f"{icon} **{issue['field']}** — {issue['message']}")
 
     if result.get("retries"):
-        st.caption(f"Extractor attempts: {result['retries']}")
+        st.caption(f"Extraction retries: {result['retries']}")
 
 
 def main() -> None:

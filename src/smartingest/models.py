@@ -7,7 +7,7 @@ whole thing into a :class:`PipelineResult` returned by the API.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import get_args
 
@@ -85,6 +85,13 @@ class LineItem(_NullTolerantModel):
     line_total: float | None = None
     hsn_sac_code: str | None = None  # Indian GST tax classification code
     tax_rate: float | None = None  # per-line tax rate (percent)
+
+    @model_validator(mode="after")
+    def _sync_amount(self) -> LineItem:
+        """Fill ``amount`` from ``line_total`` so the two never disagree."""
+        if self.line_total is not None:
+            self.amount = self.line_total
+        return self
 
     @property
     def effective_total(self) -> float:
@@ -206,7 +213,7 @@ class ExtractedFields(_NullTolerantModel):
     extra: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def _sync_aliases(self) -> "ExtractedFields":
+    def _sync_aliases(self) -> ExtractedFields:
         """Keep new field names and their back-compat aliases in lockstep.
 
         The Extractor may populate either the spec name (``grand_total``,
@@ -297,8 +304,8 @@ class PipelineResult(BaseModel):
     route_reason: str = ""
     retries: int = 0
     error: str | None = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class UploadResponse(BaseModel):

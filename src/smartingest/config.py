@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     # Ordered backup models tried (in order) when the primary is unavailable:
     # retired, rate-limited, overloaded or too slow. Comma-separated.
-    gemini_model_fallbacks: str = "gemini-3.1-flash-lite,gemini-3.6-flash"
+    gemini_model_fallbacks: str = "gemini-3.8-flash,gemini-3.6-flash"
     # Per-request limit before moving to the next model. The API rejects
     # deadlines shorter than 10 seconds.
     gemini_timeout_seconds: float = Field(default=30.0, ge=10.0)

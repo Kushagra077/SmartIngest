@@ -51,6 +51,7 @@ async def lifespan(app: FastAPI):
     )
     app.state.upload_dir = Path(settings.smartingest_upload_dir)
     app.state.upload_dir.mkdir(parents=True, exist_ok=True)
+    app.state.worker.recover(app.state.upload_dir)
     logger.info("SmartIngest API started (mock_llm=%s).", settings.use_mock_llm)
     try:
         yield

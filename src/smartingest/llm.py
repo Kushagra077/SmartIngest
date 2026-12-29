@@ -58,8 +58,8 @@ class LLMClient(Protocol):
 
 _CLASSIFY_PROMPT = """You are a document classifier. Examine the document and \
 respond with ONLY a JSON object of the form:
-{{"document_type": "<invoice|contract|resume|id_document|unknown>", \
-"confidence": <float 0-1>, "reasoning": "<short reason>"}}
+{"document_type": "<invoice|contract|resume|id_document|unknown>", \
+"confidence": <float 0-1>, "reasoning": "<short reason>"}
 """
 
 _EXTRACT_PROMPT = """You are a precise document data extractor. The document is \
@@ -192,8 +192,13 @@ def _schema_for(document_type: DocumentType) -> dict:
 
 # HTTP status codes that warrant failing over to a backup model rather than
 # giving up: 404 (model retired or not found), 429 (rate limit / quota
-# exhausted), 503 (model overloaded), 504 (server-side deadline exceeded).
-_FAILOVER_CODES = frozenset({404, 429, 503, 504})
+# exhausted), 500/502 (server fault), 503 (model overloaded), 504 (server-side
+# deadline exceeded).
+_FAILOVER_CODES = frozenset({404, 429, 500, 502, 503, 504})
+
+# Usually over within a second or two, so the same model gets another try before
+# failover: the fallback models are much slower than the primary.
+_RETRY_CODES = [429, 500, 502, 503]
 
 # Mirrors the ``gemini_timeout_seconds`` default in :mod:`smartingest.config`.
 _DEFAULT_TIMEOUT_SECONDS = 30.0
@@ -226,7 +231,12 @@ class GeminiClient:
         # The SDK takes milliseconds. Without this a hung request never returns.
         self._client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=int(timeout_seconds * 1000)),
+            http_options=types.HttpOptions(
+                timeout=int(timeout_seconds * 1000),
+                retry_options=types.HttpRetryOptions(
+                    attempts=3, initial_delay=1.0, max_delay=4.0, http_status_codes=_RETRY_CODES
+                ),
+            ),
         )
         self._models = [models] if isinstance(models, str) else list(models)
         if not self._models:
@@ -262,10 +272,8 @@ class GeminiClient:
         from google.genai import errors, types  # type: ignore
 
         part = self._read_part(file_path, mime_type)
-        config = types.GenerateContentConfig(
-            response_mime_type=response_mime_type,
-            temperature=0.0,
-        )
+        # No ``temperature``: current Gemini models ignore it.
+        config = types.GenerateContentConfig(response_mime_type=response_mime_type)
 
         last_error: Exception | None = None
         for model in self._models:
@@ -486,7 +494,8 @@ def _safe_json_loads(raw: str) -> dict:
         result = json.loads(raw)
         return result if isinstance(result, dict) else {}
     except json.JSONDecodeError:
-        logger.warning("Could not parse LLM JSON response: %s", raw[:200])
+        # Never log the reply itself: it holds document contents, PII included.
+        logger.warning("Could not parse LLM JSON response (%d chars).", len(raw))
         return {}
 
 
@@ -520,7 +529,8 @@ def _fields_from_payload(payload: dict) -> tuple[ExtractedFields, float]:
         try:
             fields = ExtractedFields.model_validate(salvaged)
         except ValidationError:
-            logger.warning("Extraction payload validation failed: %s", exc)
+            # Not ``exc`` itself: its message quotes the extracted values.
+            logger.warning("Extraction payload failed validation on %s", sorted(map(str, bad_keys)))
             return ExtractedFields(extra={"raw": json.dumps(field_payload)[:500]}), confidence
         logger.warning(
             "Dropped %d unparseable field(s) from extraction: %s",

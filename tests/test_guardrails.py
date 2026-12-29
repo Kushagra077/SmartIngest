@@ -16,7 +16,6 @@ from smartingest.guardrails import (
 from smartingest.guardrails.injection import scan_for_injection as scan
 from smartingest.models import ExtractedFields, RouteDecision, SecurityCategory
 
-
 # --- Source reader (text vs binary) ----------------------------------------
 
 
@@ -113,6 +112,27 @@ def test_grounding_flags_hallucinated_value():
     cats = {f.message for f in findings}
     assert any("vendor_name" in m for m in cats)
     assert any("total_amount" in m for m in cats)
+
+
+@pytest.mark.parametrize(
+    "total,source",
+    [
+        (1500.0, "Total: $1500"),
+        (1500.0, "Total: $1,500.00"),
+        (1500.0, "Total: 1.500,00 EUR"),
+        (1500.5, "Total: 1 500,50"),
+        (150000.0, "Total: Rs 1,50,000"),
+        (1234567.0, "Total: 1,234,567."),
+    ],
+)
+def test_grounding_reads_common_number_formats(total, source):
+    assert check_grounding(ExtractedFields(total_amount=total), source) == []
+
+
+def test_grounding_does_not_join_separate_numbers():
+    fields = ExtractedFields(total_amount=1234.0)
+    assert check_grounding(fields, "Qty 12, code 3400, page 1")
+    assert check_grounding(fields, "Order 12\n34 units, 00 left")
 
 
 def test_grounding_skipped_without_source():

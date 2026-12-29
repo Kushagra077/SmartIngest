@@ -9,7 +9,6 @@ from __future__ import annotations
 from smartingest.config import get_settings
 from smartingest.llm import LLMClient, LLMError, get_llm_client
 from smartingest.logging_config import get_logger
-from smartingest.models import DocumentType
 from smartingest.state import AgentState
 
 logger = get_logger(__name__)

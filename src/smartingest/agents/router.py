@@ -35,7 +35,7 @@ def route_decision(
     """Compute the routing decision and a human-readable reason.
 
     Decision order (first match wins):
-      1. Upstream error                     -> REJECT
+      1. Upstream error (e.g. API outage)   -> FLAG_FOR_REVIEW
       2. Mock mode and an unreadable file   -> FLAG_FOR_REVIEW
       3. Unknown type                       -> REJECT
       4. Prompt-injection (security error)  -> REJECT
@@ -60,8 +60,10 @@ def route_decision(
     doc_type = state.get("document_type", DocumentType.UNKNOWN)
     fields = state.get("fields", ExtractedFields())
 
+    # An outage says nothing about the document, so a person decides instead of
+    # the pipeline rejecting it. The job itself is still marked as failed.
     if state.get("error"):
-        return RouteDecision.REJECT, f"Pipeline error: {state['error']}"
+        return RouteDecision.FLAG_FOR_REVIEW, f"Pipeline error: {state['error']}"
 
     file_path = state.get("file_path")
     if (
@@ -113,6 +115,13 @@ def route_decision(
         return (
             RouteDecision.FLAG_FOR_REVIEW,
             "Classification confidence below threshold; manual confirmation advised.",
+        )
+
+    # Still low after the retry budget is spent: never approve a guess.
+    if state.get("extraction_confidence", 1.0) < settings.smartingest_min_confidence:
+        return (
+            RouteDecision.FLAG_FOR_REVIEW,
+            "Extraction confidence below threshold; check the extracted fields.",
         )
 
     return RouteDecision.AUTO_APPROVE, "All checks passed."

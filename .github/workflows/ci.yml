@@ -26,7 +26,10 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
 
       - name: Run test suite
         run: uv run pytest -q
@@ -35,3 +38,26 @@ jobs:
       # regression gate needs no API key and no network.
       - name: Evaluation gate
         run: uv run python -m smartingest.eval.runner --mock
+
+  docker:
+    name: Docker image starts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t smartingest .
+
+      # No key is set, so the container runs in mock mode.
+      - name: Start it and process a document
+        run: |
+          docker run -d --name api -p 8000:8000 smartingest
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS localhost:8000/healthz
+          job=$(curl -fsS -F "file=@data/samples/invoice_acme.txt" localhost:8000/upload | jq -r .job_id)
+          for _ in $(seq 20); do
+            curl -sS "localhost:8000/results/$job" | tee result.json
+            jq -e '.route == "auto_approve"' result.json && exit 0
+            sleep 1
+          done
+          docker logs api
+          exit 1

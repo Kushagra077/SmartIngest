@@ -9,9 +9,9 @@ from smartingest.eval.langsmith_eval import (
     routing_evaluator,
 )
 from smartingest.eval.metrics import (
+    evaluate_all,
     field_extraction_metrics,
     field_match,
-    evaluate_all,
 )
 from smartingest.eval.runner import run_evaluation
 from smartingest.models import (
@@ -51,6 +51,30 @@ def test_field_extraction_metrics_counts():
     score = field_extraction_metrics(example, result)
     assert score.true_positive == 1
     assert score.false_negative == 1
+    assert score.false_positive == 1  # 999.0 is wrong, not just missing
+
+
+def test_missing_field_hurts_recall_not_precision():
+    example = EvalExample(
+        name="t", file="x", mime_type="text/plain",
+        expected_type="invoice",
+        expected_fields={"vendor_name": "Acme Corp", "total_amount": 100.0},
+    )
+    result = PipelineResult(job_id="t", fields=ExtractedFields(vendor_name="Acme Corp"))
+    score = field_extraction_metrics(example, result)
+    assert score.precision == 1.0
+    assert score.recall == 0.5
+
+
+def test_eval_gate_fails_when_a_document_errors(monkeypatch):
+    from smartingest.eval import runner
+
+    def failed(name, file, mime):
+        return PipelineResult(job_id=name, error="classification_failed: outage")
+
+    monkeypatch.setattr(runner, "run_pipeline", failed)
+    zero = ["--min-classification", "0", "--min-routing", "0", "--min-field-f1", "0"]
+    assert runner.main(["--mock", *zero]) == 1
 
 
 def test_evaluate_all_aggregates():

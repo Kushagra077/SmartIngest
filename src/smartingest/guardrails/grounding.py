@@ -21,8 +21,33 @@ _GROUNDED_STRING_FIELDS = ["vendor_name", "invoice_number", "candidate_name", "i
 _GROUNDED_NUMERIC_FIELDS = ["total_amount", "contract_value"]
 
 
+# A run of digits with separators ("1,500.00"), or digits grouped by spaces
+# ("1 500,00").
+_NUMBER = re.compile(r"\d[\d.,]*")
+_SPACED_NUMBER = re.compile(r"(?<!\d)\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?(?!\d)")
+# Thousands groups: Western (1,234,567) or Indian (12,34,567).
+_GROUPED = re.compile(r"\d{1,3}(?:[.,]\d{2,3})*[.,]\d{3}")
+
+
 def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).lower()
+
+
+def _numbers_in(text: str) -> set[float]:
+    """Every number written in the text, whichever separator style it uses."""
+    tokens = _NUMBER.findall(text)
+    tokens += [t.replace(" ", "") for t in _SPACED_NUMBER.findall(text)]
+    found: set[float] = set()
+    for token in tokens:
+        token = token.rstrip(".,")
+        if token.isdigit() or _GROUPED.fullmatch(token):
+            found.add(float(re.sub(r"[.,]", "", token)))
+        # The last separator is a decimal mark, unless it is a comma followed by
+        # three digits, which is a thousands group.
+        whole, mark, decimals = re.fullmatch(r"(.*?)([.,]?)(\d+)", token).groups()
+        if mark and not (mark == "," and len(decimals) == 3):
+            found.add(float(f"{re.sub(r'[.,]', '', whole)}.{decimals}"))
+    return found
 
 
 def check_grounding(fields: ExtractedFields, source_text: str) -> list[SecurityFinding]:
@@ -54,14 +79,12 @@ def check_grounding(fields: ExtractedFields, source_text: str) -> list[SecurityF
                 )
             )
 
+    source_numbers = _numbers_in(source_text)
     for name in _GROUNDED_NUMERIC_FIELDS:
         value = getattr(fields, name, None)
         if value is None:
             continue
-        # Match the number ignoring thousands separators / trailing zeros.
-        digits = re.sub(r"[^\d]", "", f"{value:.2f}").lstrip("0") or "0"
-        source_digits = re.sub(r"[^\d]", "", haystack)
-        if digits not in source_digits:
+        if not any(abs(abs(value) - number) < 0.005 for number in source_numbers):
             findings.append(
                 SecurityFinding(
                     category=SecurityCategory.GROUNDING,

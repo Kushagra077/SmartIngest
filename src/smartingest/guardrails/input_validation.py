@@ -13,7 +13,7 @@ from smartingest.logging_config import get_logger
 logger = get_logger(__name__)
 
 # Extensions we are willing to process.
-ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".txt", ".tiff", ".webp"}
+ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".txt", ".webp"}
 
 # MIME prefixes we accept (documents and images, plus plain text).
 ALLOWED_MIME_PREFIXES = ("image/", "application/pdf", "text/")

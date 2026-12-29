@@ -89,7 +89,7 @@ In `.env`, set:
 SMARTINGEST_MOCK_LLM=false
 GEMINI_API_KEY=your-key-here
 GEMINI_MODEL=gemini-3.5-flash-lite
-GEMINI_MODEL_FALLBACKS=gemini-3.1-flash-lite,gemini-3.6-flash
+GEMINI_MODEL_FALLBACKS=gemini-3.8-flash,gemini-3.6-flash
 ```
 
 The CLI and the evaluation runner honour this configured mode. To force the
@@ -108,13 +108,15 @@ expose publicly; see [Limitations](#limitations).
 
 - **Automatic model fallback** — `GEMINI_MODEL_FALLBACKS` lists ordered backup
   models. When a model is retired, rate-limited, overloaded or slow (HTTP 404 /
-  429 / 503 / 504, or no reply within `GEMINI_TIMEOUT_SECONDS`), the client
+  429 / 5xx, or no reply within `GEMINI_TIMEOUT_SECONDS`), the client
   transparently fails over to the next one, so losing one model doesn't take the
-  pipeline down.
+  pipeline down. Brief errors (429 / 5xx) are retried twice on the same model
+  first.
 - **Rate limiting** — `/upload` enforces a per-client per-minute cap *and* a
-  **global daily cap** (`SMARTINGEST_RATE_LIMIT_PER_DAY`). The global cap is the
-  quota ceiling: it bounds total LLM calls per day across all visitors so a
-  shared demo link couldn't drain your key.
+  **global daily cap** (`SMARTINGEST_RATE_LIMIT_PER_DAY`). The global cap
+  limits uploads per day across all visitors, which keeps a shared demo link
+  from draining your key. One upload makes about 2 to 4 model calls, and more if
+  a model fails over.
 
 ### Deployment
 
@@ -264,7 +266,7 @@ SmartIngest/
 │   │   └── eval/           ← dataset · metrics · runner · LangSmith experiment
 │   └── frontend/streamlit_app.py
 ├── data/eval/             ← golden dataset + labeled documents
-├── tests/                 ← pytest suite (100 tests)
+├── tests/                 ← pytest suite (116 tests)
 └── requirements.txt
 ```
 
@@ -275,7 +277,7 @@ LangGraph · Gemini API (multimodal) · FastAPI · Pydantic v2 · LangSmith · S
 ## Testing
 
 ```bash
-make test        # 100 tests: agents, rules, store, guardrails, eval, graph, API
+make test        # 116 tests: agents, rules, store, guardrails, eval, graph, API
 ```
 
 The suite runs entirely in mock-LLM mode, so it needs no API key or network.

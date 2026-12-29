@@ -46,6 +46,7 @@ def _print_report(report: EvalReport) -> None:
         print(
             f"  [{cls} type | {route} route | F1 {row['field_f1']:.2f}] "
             f"{row['name']}: type={row['predicted_type']}, route={row['predicted_route']}"
+            + (f", error={row['error']}" if row["error"] else "")
         )
 
 
@@ -73,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
     _print_report(report)
 
     failures = []
+    if report.errors:
+        failures.append(f"{report.errors} document(s) failed to process")
     if report.classification_accuracy < args.min_classification:
         failures.append(f"classification {report.classification_accuracy:.2f} < {args.min_classification}")
     if report.routing_accuracy < args.min_routing:

@@ -11,7 +11,8 @@ lazily so the package has no hard dependency on it at import time.
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from smartingest.eval.dataset import DEFAULT_DATASET, load_dataset
 from smartingest.eval.metrics import field_match

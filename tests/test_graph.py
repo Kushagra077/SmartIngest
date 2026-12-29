@@ -28,7 +28,7 @@ def test_pipeline_auto_approves_clean_invoice(sample_invoice, monkeypatch):
     assert result.document_type == DocumentType.INVOICE
     assert result.route == RouteDecision.AUTO_APPROVE
     assert result.fields.vendor_name == "Acme Corp"
-    assert result.retries >= 1
+    assert result.retries == 0  # passed first time
 
 
 def test_pipeline_flags_unknown_vendor(tmp_path, monkeypatch):
@@ -86,9 +86,36 @@ def test_pipeline_stops_when_a_retry_fails(sample_invoice, monkeypatch):
 
     assert client.extract_calls == 2
     assert result.status == JobStatus.FAILED
-    assert result.route == RouteDecision.REJECT
+    assert result.route == RouteDecision.FLAG_FOR_REVIEW  # an outage is not the document's fault
     assert "all models unavailable" in result.error
     assert result.fields.vendor_name == "Acme Corp"  # first attempt is kept
+
+
+class _UnsureClient(_FailingRetryClient):
+    """Reads a plausible invoice but never becomes confident about it."""
+
+    def extract(self, file_path, mime_type, document_type):
+        self.extract_calls += 1
+        fields = ExtractedFields(
+            vendor_name="Acme Corp",
+            invoice_number="INV-1001",
+            invoice_date="2026-01-15",
+            total_amount=140.0,
+        )
+        return fields, 0.1
+
+
+def test_low_confidence_extraction_is_never_auto_approved(sample_invoice, monkeypatch):
+    client = _UnsureClient()
+    for module in (classifier, extractor):
+        monkeypatch.setattr(module, "get_llm_client", lambda settings: client)
+
+    result = run_pipeline("job-low", sample_invoice, "text/plain")
+
+    assert client.extract_calls == 3  # first attempt + SMARTINGEST_MAX_RETRIES
+    assert result.retries == 2
+    assert result.route == RouteDecision.FLAG_FOR_REVIEW
+    assert "Extraction confidence" in result.route_reason
 
 
 # (filename, declared MIME type, bytes). The ASCII PDF has no NUL bytes and

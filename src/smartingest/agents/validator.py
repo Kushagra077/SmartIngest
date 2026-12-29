@@ -293,22 +293,22 @@ def needs_retry(state: AgentState, settings: Settings | None = None) -> str:
     Returns:
         ``"extractor"`` to retry, or ``"router"`` to continue.
     """
-    # A failed attempt leaves ``retries`` and the previous confidence unchanged,
-    # so retrying here would loop forever. The job is rejected either way.
+    # A failed call leaves ``attempts`` and the previous confidence unchanged,
+    # so retrying here would loop forever. The job goes to review either way.
     if state.get("error"):
         return "router"
 
     settings = settings or get_settings()
     confidence = state.get("extraction_confidence", 1.0)
-    retries = state.get("retries", 0)
+    attempts = state.get("attempts", 0)
 
-    if confidence < settings.smartingest_min_confidence and retries < settings.smartingest_max_retries:
+    if confidence < settings.smartingest_min_confidence and attempts <= settings.smartingest_max_retries:
         logger.info(
             "[%s] Low confidence (%.2f < %.2f), retrying extraction (attempt %d).",
             state.get("job_id", "?"),
             confidence,
             settings.smartingest_min_confidence,
-            retries + 1,
+            attempts + 1,
         )
         return "extractor"
     return "router"

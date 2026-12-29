@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from smartingest.logging_config import get_logger
@@ -52,7 +52,7 @@ class JobStore:
 
     def create(self, job_id: str, filename: str) -> None:
         """Insert a new job in the QUEUED state."""
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         with self._lock:
             self._conn.execute(
                 "INSERT INTO jobs (job_id, filename, status, result, created_at, updated_at)"
@@ -67,7 +67,7 @@ class JobStore:
         with self._lock:
             self._conn.execute(
                 "UPDATE jobs SET status = ?, updated_at = ? WHERE job_id = ?",
-                (status.value, datetime.now(timezone.utc).isoformat(), job_id),
+                (status.value, datetime.now(UTC).isoformat(), job_id),
             )
             self._conn.commit()
 
@@ -79,7 +79,7 @@ class JobStore:
                 (
                     result.status.value,
                     result.model_dump_json(),
-                    datetime.now(timezone.utc).isoformat(),
+                    datetime.now(UTC).isoformat(),
                     job_id,
                 ),
             )
@@ -103,6 +103,15 @@ class JobStore:
         if not row or not row["result"]:
             return None
         return PipelineResult.model_validate(json.loads(row["result"]))
+
+    def unfinished(self) -> list[tuple[str, JobStatus]]:
+        """Jobs with no final result, oldest first."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT job_id, status FROM jobs WHERE status IN (?, ?) ORDER BY created_at",
+                (JobStatus.QUEUED.value, JobStatus.RUNNING.value),
+            ).fetchall()
+        return [(row["job_id"], JobStatus(row["status"])) for row in rows]
 
     def exists(self, job_id: str) -> bool:
         with self._lock:

@@ -15,7 +15,7 @@ The core is a [LangGraph](https://langchain-ai.github.io/langgraph/)
 | Node        | Reads                                  | Writes                                            |
 |-------------|----------------------------------------|---------------------------------------------------|
 | Classifier  | `file_path`, `mime_type`               | `document_type`, `classification_confidence`      |
-| Extractor   | `file_path`, `document_type`           | `fields`, `extraction_confidence`, `retries`      |
+| Extractor   | `file_path`, `document_type`           | `fields`, `extraction_confidence`, `attempts`     |
 | Validator   | `fields`, `document_type`              | `validation_issues`                               |
 | Router      | `document_type`, `fields`, `validation_issues` | `route`, `route_reason`                   |
 
@@ -65,7 +65,7 @@ def needs_retry(state, settings) -> str:
     if state.get("error"):
         return "router"      # never retry after a failed call
     if (state["extraction_confidence"] < settings.min_confidence
-            and state["retries"] < settings.max_retries):
+            and state["attempts"] <= settings.max_retries):
         return "extractor"   # loop
     return "router"          # proceed
 ```
@@ -74,10 +74,13 @@ Three guards keep this safe and observable:
 
 1. A **confidence floor** (`SMARTINGEST_MIN_CONFIDENCE`) decides *whether* to retry.
 2. A **retry budget** (`SMARTINGEST_MAX_RETRIES`) bounds the loop — the
-   Extractor increments `retries` on every successful pass, so the loop
+   Extractor increments `attempts` on every successful pass, so the loop
    terminates even if confidence never improves.
-3. An **error stop** — a failed call does not increment `retries`, so any error
-   goes straight to the Router, which rejects the job.
+3. An **error stop** — a failed call does not increment `attempts`, so any error
+   goes straight to the Router, which flags the job for review.
+
+If confidence is still low once the budget is spent, the Router flags the
+document for review; it is never auto-approved.
 
 ---
 

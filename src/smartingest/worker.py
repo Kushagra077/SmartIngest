@@ -8,11 +8,13 @@ worker would provide.
 
 from __future__ import annotations
 
+import mimetypes
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from smartingest.graph import run_pipeline
 from smartingest.logging_config import get_logger
-from smartingest.models import JobStatus, PipelineResult
+from smartingest.models import JobStatus, PipelineResult, RouteDecision
 from smartingest.store import JobStore
 
 logger = get_logger(__name__)
@@ -38,11 +40,36 @@ class PipelineWorker:
         try:
             result = run_pipeline(job_id, file_path, mime_type)
         except Exception as exc:  # noqa: BLE001 - never let a job kill the worker
-            logger.exception("[%s] Pipeline crashed: %s", job_id, exc)
+            logger.exception("[%s] Pipeline crashed.", job_id)
             result = PipelineResult(
                 job_id=job_id, status=JobStatus.FAILED, error=str(exc)
             )
         self._store.save_result(job_id, result)
 
+    def recover(self, upload_dir: Path) -> None:
+        """Settle jobs left behind by the previous process.
+
+        Queued jobs run now. A job that was mid-run may be what brought the
+        process down, so it goes to a person instead of being tried again.
+        """
+        for job_id, status in self._store.unfinished():
+            path = next(upload_dir.glob(f"{job_id}.*"), None)
+            if status == JobStatus.QUEUED and path:
+                mime_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+                self.submit(job_id, str(path), mime_type)
+                continue
+            reason = "Processing was interrupted by a restart; upload the document again."
+            self._store.save_result(
+                job_id,
+                PipelineResult(
+                    job_id=job_id,
+                    status=JobStatus.FAILED,
+                    route=RouteDecision.FLAG_FOR_REVIEW,
+                    route_reason=reason,
+                    error=reason,
+                ),
+            )
+
     def shutdown(self) -> None:
-        self._executor.shutdown(wait=False)
+        """Finish running jobs; queued ones stay queued for ``recover``."""
+        self._executor.shutdown(wait=True, cancel_futures=True)

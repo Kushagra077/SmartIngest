@@ -31,7 +31,7 @@ class EvalExample:
     expected_route: str | None = None
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "EvalExample":
+    def from_dict(cls, data: dict[str, Any]) -> EvalExample:
         return cls(
             name=data["name"],
             file=data["file"],

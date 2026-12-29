@@ -19,7 +19,7 @@ docker compose up --build
 
 The `ui` service waits for the `api` healthcheck and reaches it by service name
 (`SMARTINGEST_API_URL=http://api:8000`). Uploaded files and the SQLite job DB
-persist to `./data` via a volume.
+persist in the `smartingest-data` named volume.
 
 To run the public-facing demo against real Gemini, set in `.env`:
 
@@ -27,7 +27,7 @@ To run the public-facing demo against real Gemini, set in `.env`:
 SMARTINGEST_MOCK_LLM=false
 GEMINI_API_KEY=your-key
 GEMINI_MODEL=gemini-3.5-flash-lite
-GEMINI_MODEL_FALLBACKS=gemini-3.1-flash-lite,gemini-3.6-flash
+GEMINI_MODEL_FALLBACKS=gemini-3.8-flash,gemini-3.6-flash
 ```
 
 ---

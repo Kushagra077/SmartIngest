@@ -50,6 +50,31 @@ def test_safe_json_loads_handles_garbage():
     assert _safe_json_loads("not json at all") == {}
 
 
+def test_unparseable_reply_is_not_logged(caplog):
+    # The project logger may not propagate, so attach the capture handler directly.
+    from smartingest.llm import logger
+
+    logger.addHandler(caplog.handler)
+    try:
+        _safe_json_loads('{"email": "jane.doe@example.com"')
+        _fields_from_payload({"education": [{"institution": {"x": "jane.doe@example.com"}}]})
+    finally:
+        logger.removeHandler(caplog.handler)
+    assert caplog.records
+    assert "jane.doe" not in caplog.text
+
+
+def test_classify_prompt_shows_plain_json():
+    from smartingest.llm import _CLASSIFY_PROMPT
+
+    assert "{{" not in _CLASSIFY_PROMPT
+
+
+def test_line_item_amount_follows_line_total():
+    fields = ExtractedFields.model_validate({"line_items": [{"line_total": 100.0}]})
+    assert fields.line_items[0].amount == 100.0
+
+
 def test_null_in_nested_field_does_not_discard_siblings():
     """A null inside a nested list entry must not sink the whole extraction.
 
@@ -103,7 +128,7 @@ def test_default_model_chain(monkeypatch):
     s = Settings(_env_file=None)
     assert s.gemini_model_chain == [
         "gemini-3.5-flash-lite",
-        "gemini-3.1-flash-lite",
+        "gemini-3.8-flash",
         "gemini-3.6-flash",
     ]
 
@@ -116,6 +141,7 @@ def _unavailable_errors():
     return [
         errors.ClientError(404, {"error": {"status": "NOT_FOUND"}}),
         errors.ClientError(429, {"error": {"status": "RESOURCE_EXHAUSTED"}}),
+        errors.ServerError(500, {"error": {"status": "INTERNAL"}}),
         errors.ServerError(503, {"error": {"status": "UNAVAILABLE"}}),
         errors.ServerError(504, {"error": {"status": "DEADLINE_EXCEEDED"}}),
         httpx.ReadTimeout("timed out"),
@@ -126,7 +152,7 @@ def _unavailable_errors():
 @pytest.mark.parametrize(
     "failure",
     _unavailable_errors(),
-    ids=["404", "429", "503", "504", "read-timeout", "connect-timeout"],
+    ids=["404", "429", "500", "503", "504", "read-timeout", "connect-timeout"],
 )
 def test_gemini_fails_over_when_model_unavailable(tmp_path, failure):
     doc = tmp_path / "d.txt"
@@ -197,6 +223,43 @@ def test_configured_timeout_reaches_the_sdk_in_milliseconds(monkeypatch):
         )
     )
     assert seen["http_options"].timeout == 45_000
+
+
+def test_brief_outage_is_retried_on_the_same_model(tmp_path, monkeypatch):
+    """Goes through the real SDK, with only the network replaced."""
+    import httpx
+    from google import genai
+    from google.genai import types
+
+    calls = []
+
+    def respond(request):
+        calls.append(request.url.path)
+        if len(calls) == 1:
+            return httpx.Response(503, json={"error": {"code": 503, "status": "UNAVAILABLE"}})
+        text = '{"document_type": "invoice", "confidence": 0.9}'
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]})
+
+    real_client = genai.Client
+
+    def offline_client(api_key, http_options):
+        http_options.client_args = {"transport": httpx.MockTransport(respond)}
+        http_options.retry_options.initial_delay = 0.01
+        http_options.retry_options.jitter = 0.01
+        assert isinstance(http_options, types.HttpOptions)
+        return real_client(api_key=api_key, http_options=http_options)
+
+    monkeypatch.setattr(genai, "Client", offline_client)
+    doc = tmp_path / "d.txt"
+    doc.write_text("INVOICE", encoding="utf-8")
+
+    result = GeminiClient(api_key="test-key", models=["primary", "backup"]).classify(
+        str(doc), "text/plain"
+    )
+
+    assert result.document_type == DocumentType.INVOICE
+    assert len(calls) == 2
+    assert all("primary" in path for path in calls)
 
 
 def test_timeout_below_api_minimum_is_rejected():

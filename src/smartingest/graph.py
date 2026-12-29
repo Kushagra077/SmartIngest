@@ -86,7 +86,7 @@ def run_pipeline(job_id: str, file_path: str, mime_type: str) -> PipelineResult:
         "job_id": job_id,
         "file_path": file_path,
         "mime_type": mime_type,
-        "retries": 0,
+        "attempts": 0,
     }
 
     logger.info("[%s] Starting pipeline for %s", job_id, file_path)
@@ -108,6 +108,6 @@ def _state_to_result(job_id: str, state: AgentState) -> PipelineResult:
         security_findings=state.get("security_findings", []),
         route=state.get("route"),
         route_reason=state.get("route_reason", ""),
-        retries=state.get("retries", 0),
+        retries=max(state.get("attempts", 0) - 1, 0),
         error=error,
     )

@@ -7,6 +7,7 @@ graph (in mock-LLM mode), so they cover the worker hand-off too.
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -112,3 +113,30 @@ def test_status_unknown_job(client):
 
 def test_results_unknown_job(client):
     assert client.get("/results/does-not-exist").status_code == 404
+
+
+def test_restart_runs_queued_jobs_and_flags_interrupted_ones(tmp_path, monkeypatch, sample_invoice):
+    from smartingest.config import get_settings
+    from smartingest.store import JobStore
+
+    uploads = tmp_path / "uploads"
+    uploads.mkdir()
+    store = JobStore(str(tmp_path / "jobs.db"))
+    for job_id in ("waiting", "midway"):
+        store.create(job_id, "invoice.txt")
+        (uploads / f"{job_id}.txt").write_bytes(Path(sample_invoice).read_bytes())
+    store.set_status("midway", JobStatus.RUNNING)
+    store.close()
+
+    monkeypatch.setenv("SMARTINGEST_MOCK_LLM", "true")
+    monkeypatch.setenv("SMARTINGEST_DB_PATH", str(tmp_path / "jobs.db"))
+    monkeypatch.setenv("SMARTINGEST_UPLOAD_DIR", str(uploads))
+    get_settings.cache_clear()
+    with TestClient(app) as c:
+        assert _wait_for_completion(c, "waiting")["route"] == "auto_approve"
+        midway = c.get("/results/midway").json()
+    get_settings.cache_clear()
+
+    assert midway["status"] == JobStatus.FAILED.value
+    assert midway["route"] == "flag_for_review"
+    assert "restart" in midway["error"]
