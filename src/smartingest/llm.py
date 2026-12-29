@@ -21,6 +21,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from smartingest.config import Settings
+from smartingest.guardrails.source import read_text_source
 from smartingest.logging_config import get_logger
 from smartingest.models import (
     ClassificationResult,
@@ -312,16 +313,13 @@ class GeminiClient:
 class MockLLMClient:
     """Deterministic offline client.
 
-    Reads the document as UTF-8 text (binary content degrades gracefully) and
-    applies keyword/regex heuristics. This is *not* meant to be accurate — it
+    Reads text documents only (PDFs, images and other binaries read as empty)
+    and applies keyword/regex heuristics. This is *not* meant to be accurate — it
     exists so the pipeline is runnable and testable without Gemini.
     """
 
     def _read_text(self, file_path: str) -> str:
-        try:
-            return Path(file_path).read_text(encoding="utf-8", errors="ignore")
-        except OSError:  # pragma: no cover - defensive
-            return ""
+        return read_text_source(file_path)
 
     def classify(self, file_path: str, mime_type: str) -> ClassificationResult:
         text = self._read_text(file_path).lower()

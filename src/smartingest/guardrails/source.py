@@ -18,8 +18,8 @@ from pathlib import Path
 def read_text_source(file_path: str) -> str:
     """Return a document's text, or ``""`` if it is binary or unreadable.
 
-    Binary documents (images, PDFs) are detected by the presence of NUL bytes,
-    which never occur in normal text files.
+    Binary documents (images, PDFs) are detected by NUL bytes, which never occur
+    in normal text files. A PDF can be pure ASCII, so its header is checked too.
     """
     if not file_path:
         return ""
@@ -27,6 +27,17 @@ def read_text_source(file_path: str) -> str:
         data = Path(file_path).read_bytes()
     except OSError:
         return ""
-    if b"\x00" in data:  # image / PDF / other binary — not groundable text
+    if b"\x00" in data or b"%PDF-" in data[:1024]:  # not groundable text
         return ""
     return data.decode("utf-8", errors="ignore")
+
+
+def is_scannable(file_path: str, mime_type: str) -> bool:
+    """Whether the text guardrails can actually inspect this document.
+
+    The model reads anything declared as a PDF or image visually, so scanning
+    its bytes as text would prove nothing.
+    """
+    if mime_type.startswith("image/") or mime_type == "application/pdf":
+        return False
+    return bool(read_text_source(file_path))

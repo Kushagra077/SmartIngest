@@ -90,7 +90,7 @@ refactored to call the pipeline in-process — ask and I'll wire it up.)
 ## 5. Pre-deploy checklist
 
 ```bash
-make test                                        # 83 tests, all offline
+make test                                        # 90 tests, all offline
 uv run python -m smartingest.eval.runner --mock  # eval gate, no API spend
 docker compose up --build                        # smoke-test both services
 ```
