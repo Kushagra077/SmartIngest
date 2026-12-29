@@ -197,7 +197,7 @@ genuine **vision** extraction over rendered invoice **PNG + PDF** documents
 (`data/samples/invoice_scan.{png,pdf}`, reproducible via `make samples`):
 
 ```bash
-make eval-multimodal   # needs a real GEMINI_API_KEY; PDF/image → structured fields
+make eval-multimodal   # needs GEMINI_API_KEY + SMARTINGEST_MOCK_LLM=false; PDF/image → structured fields
 ```
 
 This proves the headline capability end-to-end: an image/PDF in, classified,
@@ -234,7 +234,7 @@ uv run python -m smartingest.cli data/eval/docs/invoice_injection.txt
 SmartIngest/
 ├── README.md              ← you are here
 ├── architecture.md        ← detailed technical decisions
-├── demo/                  ← screenshots + Loom link
+├── demo/                  ← screenshots + video link
 ├── config/rules.yaml      ← business rules (thresholds, vendor whitelist)
 ├── data/samples/          ← example documents
 ├── src/
@@ -254,7 +254,7 @@ SmartIngest/
 │   │   └── eval/           ← dataset · metrics · runner · LangSmith experiment
 │   └── frontend/streamlit_app.py
 ├── data/eval/             ← golden dataset + labeled documents
-├── tests/                 ← pytest suite (72 tests)
+├── tests/                 ← pytest suite (83 tests)
 └── requirements.txt
 ```
 
@@ -265,7 +265,7 @@ LangGraph · Gemini API (multimodal) · FastAPI · Pydantic v2 · LangSmith · S
 ## Testing
 
 ```bash
-make test        # 72 tests: agents, rules, store, guardrails, eval, graph, API
+make test        # 83 tests: agents, rules, store, guardrails, eval, graph, API
 ```
 
 The suite runs entirely in mock-LLM mode, so it needs no API key or network.
