@@ -2,8 +2,16 @@
 
 from __future__ import annotations
 
+from smartingest.agents import classifier, extractor
 from smartingest.graph import run_pipeline
-from smartingest.models import DocumentType, JobStatus, RouteDecision
+from smartingest.llm import LLMError
+from smartingest.models import (
+    ClassificationResult,
+    DocumentType,
+    ExtractedFields,
+    JobStatus,
+    RouteDecision,
+)
 
 
 def test_pipeline_auto_approves_clean_invoice(sample_invoice, monkeypatch):
@@ -48,3 +56,33 @@ def test_pipeline_handles_binary_document_without_crashing(tmp_path, monkeypatch
     assert result.route is not None  # a routing decision was reached
     # Mock can't read images, so no grounding findings are raised on the noise.
     assert not any(f.category.value == "grounding" for f in result.security_findings)
+
+
+class _FailingRetryClient:
+    """Low-confidence first extraction, then every later call fails."""
+
+    def __init__(self):
+        self.extract_calls = 0
+
+    def classify(self, file_path, mime_type):
+        return ClassificationResult(document_type=DocumentType.INVOICE, confidence=0.9)
+
+    def extract(self, file_path, mime_type, document_type):
+        self.extract_calls += 1
+        if self.extract_calls == 1:
+            return ExtractedFields(vendor_name="Acme Corp"), 0.4
+        raise LLMError("all models unavailable")
+
+
+def test_pipeline_stops_when_a_retry_fails(sample_invoice, monkeypatch):
+    client = _FailingRetryClient()
+    for module in (classifier, extractor):
+        monkeypatch.setattr(module, "get_llm_client", lambda settings: client)
+
+    result = run_pipeline("job-4", sample_invoice, "text/plain")
+
+    assert client.extract_calls == 2
+    assert result.status == JobStatus.FAILED
+    assert result.route == RouteDecision.REJECT
+    assert "all models unavailable" in result.error
+    assert result.fields.vendor_name == "Acme Corp"  # first attempt is kept

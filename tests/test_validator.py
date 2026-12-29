@@ -187,6 +187,12 @@ def test_no_retry_when_budget_exhausted(settings):
     assert needs_retry(state, settings) == "router"
 
 
+def test_no_retry_after_extraction_error(settings):
+    # Low confidence left over from an earlier attempt, budget still available.
+    state = {"extraction_confidence": 0.4, "retries": 1, "error": "extraction_failed: boom"}
+    assert needs_retry(state, settings) == "router"
+
+
 def test_no_retry_when_confident(settings):
     state = {"extraction_confidence": 0.95, "retries": 0}
     assert needs_retry(state, settings) == "router"
