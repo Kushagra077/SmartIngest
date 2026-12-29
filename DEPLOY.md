@@ -26,8 +26,8 @@ To run the public-facing demo against real Gemini, set in `.env`:
 ```ini
 SMARTINGEST_MOCK_LLM=false
 GEMINI_API_KEY=your-key
-GEMINI_MODEL=gemini-2.0-flash
-GEMINI_MODEL_FALLBACKS=gemini-1.5-flash,gemini-1.5-flash-8b
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL_FALLBACKS=gemini-3.1-flash-lite,gemini-3.6-flash
 ```
 
 ---
@@ -38,7 +38,8 @@ GEMINI_MODEL_FALLBACKS=gemini-1.5-flash,gemini-1.5-flash-8b
 |----------|-----------|-------|
 | `GEMINI_API_KEY` | Real-LLM mode only | Set as a **secret**, never commit it. |
 | `SMARTINGEST_MOCK_LLM` | — | `true` runs offline (no key, no cost). |
-| `GEMINI_MODEL` / `GEMINI_MODEL_FALLBACKS` | — | Primary + ordered backups; auto-failover on quota. |
+| `GEMINI_MODEL` / `GEMINI_MODEL_FALLBACKS` | — | Primary + ordered backups; auto-failover on retired, rate-limited, overloaded or slow models. |
+| `GEMINI_TIMEOUT_SECONDS` | — | Per-model request limit (default 30, minimum 10). |
 | `SMARTINGEST_RATE_LIMIT_PER_MINUTE` | — | Per-IP cap (default 10). |
 | `SMARTINGEST_RATE_LIMIT_PER_DAY` | — | **Global** daily cap that protects the free tier (default 200). |
 | `SMARTINGEST_API_URL` | UI only | Public URL of the API service (see below). |
