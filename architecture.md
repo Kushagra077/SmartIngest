@@ -62,18 +62,22 @@ Extractor:
 
 ```python
 def needs_retry(state, settings) -> str:
+    if state.get("error"):
+        return "router"      # never retry after a failed call
     if (state["extraction_confidence"] < settings.min_confidence
             and state["retries"] < settings.max_retries):
         return "extractor"   # loop
     return "router"          # proceed
 ```
 
-Two guards keep this safe and observable:
+Three guards keep this safe and observable:
 
 1. A **confidence floor** (`SMARTINGEST_MIN_CONFIDENCE`) decides *whether* to retry.
 2. A **retry budget** (`SMARTINGEST_MAX_RETRIES`) bounds the loop — the
-   Extractor increments `retries` on every pass, so the loop is guaranteed to
-   terminate even if confidence never improves.
+   Extractor increments `retries` on every successful pass, so the loop
+   terminates even if confidence never improves.
+3. An **error stop** — a failed call does not increment `retries`, so any error
+   goes straight to the Router, which rejects the job.
 
 ---
 
@@ -122,7 +126,7 @@ keyword/regex heuristics.
 Why this matters:
 
 - The pipeline **never hard-fails for lack of credentials.**
-- The full test-suite (72 tests, including the end-to-end graph and API flows)
+- The full test-suite (83 tests, including the end-to-end graph and API flows)
   runs in CI with **no API key and no network.**
 - Reviewers can clone, `make install && make test && make run` and see real
   output in seconds.
