@@ -288,11 +288,16 @@ def needs_retry(state: AgentState, settings: Settings | None = None) -> str:
 
     A retry happens only when extraction confidence is below the configured
     floor *and* we still have retry budget left. Otherwise control proceeds to
-    the Router.
+    the Router, as it always does after a pipeline error.
 
     Returns:
         ``"extractor"`` to retry, or ``"router"`` to continue.
     """
+    # A failed attempt leaves ``retries`` and the previous confidence unchanged,
+    # so retrying here would loop forever. The job is rejected either way.
+    if state.get("error"):
+        return "router"
+
     settings = settings or get_settings()
     confidence = state.get("extraction_confidence", 1.0)
     retries = state.get("retries", 0)
