@@ -283,8 +283,8 @@ uv run python -m smartingest.cli data/eval/docs/invoice_injection.txt
 - **The eval gate in CI doesn't measure accuracy.** It runs 5 text files against a mock model. The run on 60 public invoices is manual.
 - **Access control is one shared key, and it is off by default.** Set `SMARTINGEST_API_KEY` before exposing the API. There are no user accounts: whoever has the key can read any result by its job ID.
 - **Uploads are kept unless you set `SMARTINGEST_RETENTION_MINUTES`.** Otherwise files and results, including any personal data, stay on disk until you delete them.
-- **Restarts strand jobs.** Jobs that were queued or running stay that way and are not retried.
-- **No live deployment.** It runs locally or from the included Docker setup.
+- **A restart interrupts running jobs.** They are marked failed and flagged for a person, with a note to upload the document again. Queued jobs start again if the disk was kept.
+- **The live demo is small.** It runs on a free server that sleeps when idle and loses its jobs on a restart. It takes 50 uploads a day, up to 5 MB each.
 
 ---
 
