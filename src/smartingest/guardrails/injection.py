@@ -46,8 +46,8 @@ def scan_for_injection(text: str) -> list[SecurityFinding]:
 
     Returns:
         A list of :class:`SecurityFinding` objects (empty if clean). Any match
-        is raised at ``error`` severity since prompt injection should never be
-        auto-approved.
+        is raised at ``error`` severity; the Router sends the document to a
+        person and never auto-approves it.
     """
     if not text:
         return []

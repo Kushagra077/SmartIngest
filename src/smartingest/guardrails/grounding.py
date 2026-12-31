@@ -33,8 +33,9 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).lower()
 
 
-def _numbers_in(text: str) -> set[float]:
+def numbers_in(text: str) -> set[float]:
     """Every number written in the text, whichever separator style it uses."""
+    text = re.sub("[\u00a0\u2009\u202f]", " ", text)  # thousands may be split by these
     tokens = _NUMBER.findall(text)
     tokens += [t.replace(" ", "") for t in _SPACED_NUMBER.findall(text)]
     found: set[float] = set()
@@ -79,7 +80,7 @@ def check_grounding(fields: ExtractedFields, source_text: str) -> list[SecurityF
                 )
             )
 
-    source_numbers = _numbers_in(source_text)
+    source_numbers = numbers_in(source_text)
     for name in _GROUNDED_NUMERIC_FIELDS:
         value = getattr(fields, name, None)
         if value is None:

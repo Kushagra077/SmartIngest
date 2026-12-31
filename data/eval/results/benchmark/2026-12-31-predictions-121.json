@@ -1,0 +1,4892 @@
+{
+ "system": "SmartIngest (gemini-3.5-flash-lite)",
+ "documents": {
+  "clean-us-clean-simple": {
+   "vendor_name": "Acme Industrial Supply Co",
+   "invoice_number": "ACM-100145",
+   "invoice_date": "2024-03-12",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 346.5,
+   "tax": 25.99,
+   "total_amount": 372.49,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Industrial grade bolts, 1/2-inch x 2-inch (pack of 100)",
+     "amount": 194.0
+    },
+    {
+     "description": "Heavy-duty steel washers (pack of 200)",
+     "amount": 64.0
+    },
+    {
+     "description": "Threadlocker adhesive, blue, 10ml",
+     "amount": 88.5
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-with-discount": {
+   "vendor_name": "Greenleaf Office Supply",
+   "invoice_number": "GLO-8842",
+   "invoice_date": "2024-02-27",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 4926.0,
+   "tax": 374.08,
+   "total_amount": 5050.08,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Ergonomic mesh office chair, black",
+     "amount": 2450.0
+    },
+    {
+     "description": "Height-adjustable desk, 60-inch walnut",
+     "amount": 2476.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-tax-only": {
+   "vendor_name": "Brightware Software Inc",
+   "invoice_number": "BW-2024-1142",
+   "invoice_date": "2024-03-31",
+   "due_date": "2024-04-30",
+   "currency": "USD",
+   "subtotal": 12000.0,
+   "tax": 1035.0,
+   "total_amount": 13035.0,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Senior engineering consulting (40 hrs @ $245)",
+     "amount": 9800.0
+    },
+    {
+     "description": "Architecture review and documentation",
+     "amount": 2200.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-freight-alias": {
+   "vendor_name": "Northwind Logistics LLC",
+   "invoice_number": "NWL-20240322-008",
+   "invoice_date": "2024-03-22",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 770.0,
+   "tax": 50.05,
+   "total_amount": 945.05,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Reinforced shipping pallets, 48x40",
+     "amount": 770.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-delivery-alias": {
+   "vendor_name": "Greenleaf Office Supply",
+   "invoice_number": "GLO-9015",
+   "invoice_date": "2024-03-14",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 747.0,
+   "tax": 59.76,
+   "total_amount": 841.76,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Whiteboard, 6ft x 4ft magnetic",
+     "amount": 567.0
+    },
+    {
+     "description": "Dry-erase marker set (12 colors)",
+     "amount": 180.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-sh-abbrev": {
+   "vendor_name": "Acme Industrial Supply Co",
+   "invoice_number": "ACM-100312",
+   "invoice_date": "2024-04-02",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 391.0,
+   "tax": 29.33,
+   "total_amount": 438.83,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Precision measuring calipers, digital",
+     "amount": 296.0
+    },
+    {
+     "description": "Calibration service, annual",
+     "amount": 95.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-handling-alias": {
+   "vendor_name": "Foundry Metalworks",
+   "invoice_number": "FND-2024-03-0134",
+   "invoice_date": "2024-03-28",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 1280.0,
+   "tax": 76.8,
+   "total_amount": 1398.8,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Custom signage, powder-coated aluminum",
+     "amount": 1280.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-trade-discount": {
+   "vendor_name": "Acme Industrial Supply Co",
+   "invoice_number": "ACM-100355",
+   "invoice_date": "2024-04-08",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 1268.0,
+   "tax": 90.35,
+   "total_amount": 1294.95,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Heavy-duty storage bins, 27-gal (case of 4)",
+     "amount": 410.0
+    },
+    {
+     "description": "Industrial shelving unit, 72-inch",
+     "amount": 858.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-promo-code": {
+   "vendor_name": "Greenleaf Office Supply",
+   "invoice_number": "GLO-9178",
+   "invoice_date": "2024-04-15",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 570.0,
+   "tax": 41.04,
+   "total_amount": 554.04,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Printer paper, 8.5x11 (case of 10 reams)",
+     "amount": 216.0
+    },
+    {
+     "description": "Toner cartridge, HP compatible",
+     "amount": 354.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-service-fee": {
+   "vendor_name": "Brightware Software Inc",
+   "invoice_number": "BW-2024-1205",
+   "invoice_date": "2024-04-18",
+   "due_date": "2024-05-03",
+   "currency": "USD",
+   "subtotal": 8400.0,
+   "tax": 724.5,
+   "total_amount": 9249.5,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Cloud infrastructure subscription, March",
+     "amount": 8400.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-fuel-surcharge": {
+   "vendor_name": "Northwind Logistics LLC",
+   "invoice_number": "NWL-20240410-012",
+   "invoice_date": "2024-04-10",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 2850.0,
+   "tax": 185.25,
+   "total_amount": 3552.25,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Freight transport, Seattle to Denver (48 ft dry van)",
+     "amount": 2850.0
+    }
+   ],
+   "flagged": true
+  },
+  "clean-us-many-line-items": {
+   "vendor_name": "Greenleaf Office Supply",
+   "invoice_number": "GLO-9301",
+   "invoice_date": "2024-04-22",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 1629.25,
+   "tax": 130.34,
+   "total_amount": 1759.59,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Ballpoint pens, blue (box of 60)",
+     "amount": 111.0
+    },
+    {
+     "description": "Legal pads, yellow, 8.5x14 (pack of 12)",
+     "amount": 192.0
+    },
+    {
+     "description": "Manila file folders, letter size (box of 100)",
+     "amount": 130.0
+    },
+    {
+     "description": "Hanging file folders (box of 25)",
+     "amount": 93.75
+    },
+    {
+     "description": "Three-ring binders, 2-inch (pack of 6)",
+     "amount": 126.0
+    },
+    {
+     "description": "Sticky notes, 3x3 (pack of 12 pads)",
+     "amount": 142.5
+    },
+    {
+     "description": "Stapler, heavy-duty, 25-sheet capacity",
+     "amount": 114.0
+    },
+    {
+     "description": "Staples, standard (box of 5000)",
+     "amount": 40.5
+    },
+    {
+     "description": "Paper clips, jumbo (box of 100)",
+     "amount": 28.0
+    },
+    {
+     "description": "Binder clips, assorted sizes",
+     "amount": 48.0
+    },
+    {
+     "description": "Scissors, 8-inch titanium-bonded",
+     "amount": 93.0
+    },
+    {
+     "description": "Tape dispensers with refills",
+     "amount": 88.0
+    },
+    {
+     "description": "Desk organizer, mesh metal",
+     "amount": 102.0
+    },
+    {
+     "description": "Label maker, electronic",
+     "amount": 178.0
+    },
+    {
+     "description": "Printer labels, address (pack of 3000)",
+     "amount": 142.5
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-single-service": {
+   "vendor_name": "Brightware Software Inc",
+   "invoice_number": "BW-2024-1287",
+   "invoice_date": "2024-04-25",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 4500.0,
+   "tax": 388.13,
+   "total_amount": 4888.13,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Monthly security monitoring and incident response (April 2024)",
+     "amount": 4500.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-net30-terms": {
+   "vendor_name": "Acme Industrial Supply Co",
+   "invoice_number": "ACM-100401",
+   "invoice_date": "2024-04-01",
+   "due_date": "2024-05-01",
+   "currency": "USD",
+   "subtotal": 1516.0,
+   "tax": 113.7,
+   "total_amount": 1629.7,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Safety equipment bundle — hard hats, vests, gloves",
+     "amount": 1020.0
+    },
+    {
+     "description": "Lockout/tagout kit, industrial",
+     "amount": 496.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-zero-shipping-explicit": {
+   "vendor_name": "Greenleaf Office Supply",
+   "invoice_number": "GLO-9412",
+   "invoice_date": "2024-04-30",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 2225.0,
+   "tax": 178.0,
+   "total_amount": 2403.0,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Digital download — office productivity suite (per seat,\nannual)",
+     "amount": 2225.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-credit-applied": {
+   "vendor_name": "Foundry Metalworks",
+   "invoice_number": "FND-2024-04-0088",
+   "invoice_date": "2024-04-18",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 2598.0,
+   "tax": 146.88,
+   "total_amount": 2594.88,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Fabricated railing sections, 8 ft",
+     "amount": 2310.0
+    },
+    {
+     "description": "Installation hardware kit",
+     "amount": 288.0
+    }
+   ],
+   "flagged": false
+  },
+  "clean-us-two-tax-lines": {
+   "vendor_name": "Acme Industrial Supply Co",
+   "invoice_number": "ACM-100458",
+   "invoice_date": "2024-05-03",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 1108.0,
+   "tax": 83.1,
+   "total_amount": 1191.1,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pneumatic impact wrench, 1/2-inch drive",
+     "amount": 940.0
+    },
+    {
+     "description": "Air compressor oil, 1 gallon",
+     "amount": 168.0
+    }
+   ],
+   "flagged": true
+  },
+  "clean-gb-serif": {
+   "vendor_name": "Pennine Tyre & Parts Limited",
+   "invoice_number": "IN0049923",
+   "invoice_date": "2025-08-27",
+   "due_date": "2025-09-26",
+   "currency": "GBP",
+   "subtotal": 18011.58,
+   "tax": 3602.32,
+   "total_amount": 21613.9,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 2386.4
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 4513.6
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4764.18
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 6347.4
+    }
+   ],
+   "flagged": false
+  },
+  "clean-za-band-space-groups": {
+   "vendor_name": "Drakensig Tyre & Parts (Pty) Ltd",
+   "invoice_number": "INV-2026-29551",
+   "invoice_date": "2026-06-19",
+   "due_date": "2026-07-03",
+   "currency": "ZAR",
+   "subtotal": 37501.09,
+   "tax": 5625.16,
+   "total_amount": 43126.25,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 1857.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 1632.96
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 2724.89
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 31285.8
+    }
+   ],
+   "flagged": false
+  },
+  "clean-na-center-letterhead": {
+   "vendor_name": "Erongo Tyre & Parts (Pty) Ltd",
+   "invoice_number": "2026/1898",
+   "invoice_date": "2026-07-13",
+   "due_date": null,
+   "currency": "NAD",
+   "subtotal": 11078.41,
+   "tax": 1661.76,
+   "total_amount": 12740.17,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 942.88
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3217.27
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 1469.96
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 5448.3
+    }
+   ],
+   "flagged": false
+  },
+  "clean-nl-two-column": {
+   "vendor_name": "Waalhaven Office Supplies B.V.",
+   "invoice_number": "BS-3348",
+   "invoice_date": "2025-06-13",
+   "due_date": "2025-07-13",
+   "currency": "EUR",
+   "subtotal": 41018.4,
+   "tax": 8613.86,
+   "total_amount": 49632.26,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 27181.38
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1360.16
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 4194.06
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 8282.8
+    }
+   ],
+   "flagged": false
+  },
+  "currency-usd-1": {
+   "vendor_name": "Ironbridge Tyre & Parts Co",
+   "invoice_number": "F-26-6054",
+   "invoice_date": "2025-11-11",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": 30850.98,
+   "tax": 1928.19,
+   "total_amount": 32779.17,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 1787.06
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 5392.01
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 759.66
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 22912.25
+    }
+   ],
+   "flagged": false
+  },
+  "currency-usd-2": {
+   "vendor_name": "Ironbridge Packaging Corp",
+   "invoice_number": "KS-30440",
+   "invoice_date": "2026-02-05",
+   "due_date": "2026-01-06",
+   "currency": "USD",
+   "subtotal": 4062.72,
+   "tax": 360.57,
+   "total_amount": 4423.29,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 846.25
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": 1081.11
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 1950.0
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 185.36
+    }
+   ],
+   "flagged": false
+  },
+  "currency-zar-1": {
+   "vendor_name": "Karoo Tyre & Parts (Pty) Ltd",
+   "invoice_number": "IN0091021",
+   "invoice_date": "2025-04-23",
+   "due_date": "2025-05-23",
+   "currency": "ZAR",
+   "subtotal": 22962.88,
+   "tax": 3444.43,
+   "total_amount": 26407.31,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 2805.18
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 8261.36
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 3755.24
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 8141.1
+    }
+   ],
+   "flagged": false
+  },
+  "currency-zar-2": {
+   "vendor_name": "Highveld Workshop Supplies (Pty) Ltd",
+   "invoice_number": "TI072355",
+   "invoice_date": "2026-05-15",
+   "due_date": "2026-05-29",
+   "currency": "ZAR",
+   "subtotal": 30917.22,
+   "tax": 4637.58,
+   "total_amount": 35554.8,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 724.42
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2127.3
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 27133.1
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 932.4
+    }
+   ],
+   "flagged": false
+  },
+  "currency-nad-1": {
+   "vendor_name": "Okavango Packaging (Pty) Ltd",
+   "invoice_number": "INV-2026-71012",
+   "invoice_date": "2026-07-06",
+   "due_date": "2026-07-20",
+   "currency": "NAD",
+   "subtotal": 50240.32,
+   "tax": 7536.05,
+   "total_amount": 57776.37,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 5140.3
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 2000.94
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 4356.96
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 38742.12
+    }
+   ],
+   "flagged": false
+  },
+  "currency-eur-2": {
+   "vendor_name": "Waalhaven Industrial Supply B.V.",
+   "invoice_number": "BN-19064",
+   "invoice_date": "2025-06-06",
+   "due_date": "2025-08-05",
+   "currency": "EUR",
+   "subtotal": 8367.15,
+   "tax": 1757.1,
+   "total_amount": 10124.25,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 1810.24
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 2750.13
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2649.66
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1157.12
+    }
+   ],
+   "flagged": false
+  },
+  "currency-gbp-1": {
+   "vendor_name": "Mersey Engineering Supplies Limited",
+   "invoice_number": "INV-2026-52362",
+   "invoice_date": "2025-08-27",
+   "due_date": "2025-09-10",
+   "currency": "GBP",
+   "subtotal": 20266.25,
+   "tax": 4053.25,
+   "total_amount": 24319.5,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 740.68
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 12916.76
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 3691.89
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 2916.92
+    }
+   ],
+   "flagged": false
+  },
+  "currency-gbp-2": {
+   "vendor_name": "Pennine Tyre & Parts plc",
+   "invoice_number": "TI055128",
+   "invoice_date": "2025-02-06",
+   "due_date": null,
+   "currency": "GBP",
+   "subtotal": 17884.04,
+   "tax": 3576.81,
+   "total_amount": 21460.85,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 4444.22
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 473.88
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2831.04
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 10134.9
+    }
+   ],
+   "flagged": false
+  },
+  "currency-zmw-2": {
+   "vendor_name": "Chisamba Office Supplies Limited",
+   "invoice_number": "IN0009050",
+   "invoice_date": "2025-12-02",
+   "due_date": "2026-01-01",
+   "currency": "ZMW",
+   "subtotal": 62396.32,
+   "tax": 9983.41,
+   "total_amount": 72379.73,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 6386.4
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 2476.72
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 47547.2
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 5986.0
+    }
+   ],
+   "flagged": false
+  },
+  "currency-nad-bare-dollar": {
+   "vendor_name": "Skeleton Bay Engineering Supplies (Pty) Ltd",
+   "invoice_number": "016850",
+   "invoice_date": "2025-04-02",
+   "due_date": "2025-05-02",
+   "currency": "USD",
+   "subtotal": 11070.82,
+   "tax": 1660.62,
+   "total_amount": 12731.44,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 2247.96
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 2061.25
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2033.52
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 4728.09
+    }
+   ],
+   "flagged": false
+  },
+  "currency-dual-usd-zar-1": {
+   "vendor_name": "Vaalrand Clearing & Forwarding (Pty) Ltd",
+   "invoice_number": "2026/8313",
+   "invoice_date": "2025-11-18",
+   "due_date": "2025-12-18",
+   "currency": "ZAR",
+   "subtotal": 179.62,
+   "tax": null,
+   "total_amount": 3314.2,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Cargo inspection attendance",
+     "amount": 179.62
+    },
+    {
+     "description": "Customs clearance fee",
+     "amount": 0.0
+    },
+    {
+     "description": "Bill of entry preparation",
+     "amount": 0.0
+    }
+   ],
+   "flagged": true
+  },
+  "currency-dual-usd-zar-3": {
+   "vendor_name": "Kransberg Clearing & Forwarding (Pty) Ltd",
+   "invoice_number": "098052",
+   "invoice_date": "2026-02-06",
+   "due_date": "2026-03-08",
+   "currency": "ZAR",
+   "subtotal": 92.66,
+   "tax": 256.46,
+   "total_amount": 1966.16,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Documentation fee",
+     "amount": 27.56
+    },
+    {
+     "description": "Delivery order handling",
+     "amount": 39.31
+    },
+    {
+     "description": "Cargo inspection attendance",
+     "amount": 25.79
+    }
+   ],
+   "flagged": true
+  },
+  "currency-multi-line-zar": {
+   "vendor_name": "Klipspruit Border Services CC",
+   "invoice_number": "KL-69497",
+   "invoice_date": "2026-01-21",
+   "due_date": "2026-02-04",
+   "currency": "ZAR",
+   "subtotal": 43054.8,
+   "tax": 6458.22,
+   "total_amount": 49513.02,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Ocean freight Shanghai - Walvis Bay",
+     "amount": 33282.51
+    },
+    {
+     "description": "Origin handling",
+     "amount": 6838.42
+    },
+    {
+     "description": "Port dues",
+     "amount": 2317.48
+    },
+    {
+     "description": "Cargo dues",
+     "amount": 616.39
+    }
+   ],
+   "flagged": false
+  },
+  "tax-inclusive-total-za": {
+   "vendor_name": "Highveld Hardware (Pty) Ltd",
+   "invoice_number": "IN0078338",
+   "invoice_date": "2026-08-26",
+   "due_date": "2026-09-25",
+   "currency": "ZAR",
+   "subtotal": null,
+   "tax": 2353.3,
+   "total_amount": 18041.94,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 6466.45
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 8393.8
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 351.45
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 2830.24
+    }
+   ],
+   "flagged": false
+  },
+  "tax-inclusive-subtotal-na": {
+   "vendor_name": "Etosha Gate Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0044014",
+   "invoice_date": "2025-01-15",
+   "due_date": "2025-02-14",
+   "currency": "NAD",
+   "subtotal": 26755.13,
+   "tax": 3489.8,
+   "total_amount": 26755.13,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1887.08
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 23255.32
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 204.05
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 1408.68
+    }
+   ],
+   "flagged": false
+  },
+  "tax-sage-subtotal-after-vat-1": {
+   "vendor_name": "Namib Sands Industrial Supply (Pty) Ltd",
+   "invoice_number": "TI080660",
+   "invoice_date": "2025-11-20",
+   "due_date": null,
+   "currency": "NAD",
+   "subtotal": 7903.29,
+   "tax": 1185.49,
+   "total_amount": 9088.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 2269.32
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 819.24
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 647.01
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 4167.72
+    }
+   ],
+   "flagged": false
+  },
+  "tax-sage-subtotal-after-vat-3": {
+   "vendor_name": "Kunene Hardware CC",
+   "invoice_number": "MA-72956",
+   "invoice_date": "2026-07-30",
+   "due_date": "2026-09-28",
+   "currency": "NAD",
+   "subtotal": 30523.06,
+   "tax": 4564.73,
+   "total_amount": 34996.27,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": 1493.48
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 20571.27
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 5735.34
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 2722.97
+    }
+   ],
+   "flagged": false
+  },
+  "tax-zero-rated-na": {
+   "vendor_name": "Namib Sands Logistics CC",
+   "invoice_number": "IN0006855",
+   "invoice_date": "2025-03-27",
+   "due_date": "2025-04-10",
+   "currency": "NAD",
+   "subtotal": 25649.63,
+   "tax": 0.0,
+   "total_amount": 25649.63,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Export transport Dallas - Lusaka",
+     "amount": 25649.63
+    }
+   ],
+   "flagged": false
+  },
+  "tax-percentage-line-1": {
+   "vendor_name": "Etosha Gate Shipping Agencies CC",
+   "invoice_number": "IN0001653",
+   "invoice_date": "2026-05-20",
+   "due_date": null,
+   "currency": "NAD",
+   "subtotal": 4353.39,
+   "tax": 653.01,
+   "total_amount": 5006.4,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Customs clearance fee",
+     "amount": 1725.96
+    },
+    {
+     "description": "Agency fee on customs value",
+     "amount": 2000.04
+    },
+    {
+     "description": "Documentation fee",
+     "amount": 627.39
+    }
+   ],
+   "flagged": false
+  },
+  "tax-percentage-line-2": {
+   "vendor_name": "Suidkus Clearing & Forwarding CC",
+   "invoice_number": "IN0035632",
+   "invoice_date": "2025-02-18",
+   "due_date": "2025-03-20",
+   "currency": "ZAR",
+   "subtotal": 3582.26,
+   "tax": 537.34,
+   "total_amount": 4119.6,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Customs clearance fee",
+     "amount": 1829.67
+    },
+    {
+     "description": "Agency fee on customs value",
+     "amount": 1401.62
+    },
+    {
+     "description": "Documentation fee",
+     "amount": 350.97
+    }
+   ],
+   "flagged": false
+  },
+  "tax-withholding-zm": {
+   "vendor_name": "Zambezi Reach IT Services Ltd",
+   "invoice_number": "IN0024445",
+   "invoice_date": "2026-01-05",
+   "due_date": "2026-02-04",
+   "currency": "ZMW",
+   "subtotal": 15229.15,
+   "tax": 2436.66,
+   "total_amount": 17665.81,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Office cleaning, monthly contract",
+     "amount": 6804.32
+    },
+    {
+     "description": "Monthly IT support retainer",
+     "amount": 8424.83
+    }
+   ],
+   "flagged": false
+  },
+  "multipage-2p-za-1": {
+   "vendor_name": "Highveld Engineering Supplies (Pty) Ltd",
+   "invoice_number": "IN0021022",
+   "invoice_date": "2026-05-04",
+   "due_date": "2026-07-03",
+   "currency": "ZAR",
+   "subtotal": 25083.76,
+   "tax": 3762.56,
+   "total_amount": 28846.32,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": 1370.53
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1813.11
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 1394.5
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 397.36
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 956.04
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 754.18
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 261.88
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 3172.32
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 729.0
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 336.27
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 335.04
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 170.88
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2131.2
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 694.16
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 310.03
+    },
+    {
+     "description": "Pallet strapping kit (batch 2)",
+     "amount": 441.3
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 2)",
+     "amount": 509.34
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 2)",
+     "amount": 5186.5
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 2)",
+     "amount": 2306.28
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 2)",
+     "amount": 1813.84
+    }
+   ],
+   "flagged": false
+  },
+  "multipage-2p-us-2": {
+   "vendor_name": "Redwood Packaging Co",
+   "invoice_number": "021419",
+   "invoice_date": "2026-05-11",
+   "due_date": "2026-07-10",
+   "currency": "USD",
+   "subtotal": 66768.29,
+   "tax": 4006.1,
+   "total_amount": 70774.39,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 2491.28
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 1636.04
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 528.4
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 707.4
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 1121.5
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 14521.98
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 2754.36
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 1396.5
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": 390.2
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 1736.73
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1679.68
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 257.4
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 2249.88
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 1674.45
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 602.25
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 2)",
+     "amount": 3545.1
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 2)",
+     "amount": 3935.1
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 2)",
+     "amount": 800.87
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 2)",
+     "amount": 308.88
+    },
+    {
+     "description": "LED work lamp 24V (batch 2)",
+     "amount": 186.88
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 2)",
+     "amount": 18066.37
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 2)",
+     "amount": 4503.6
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 2)",
+     "amount": 962.52
+    },
+    {
+     "description": "Pallet strapping kit (batch 2)",
+     "amount": 710.92
+    }
+   ],
+   "flagged": false
+  },
+  "multipage-5p-de-6": {
+   "vendor_name": "Ostwall Engineering Supplies GmbH",
+   "invoice_number": "IN0038658",
+   "invoice_date": "2025-08-24",
+   "due_date": "2025-09-23",
+   "currency": "EUR",
+   "subtotal": 144203.59,
+   "tax": 27398.68,
+   "total_amount": 171602.27,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 449.6
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 6170.49
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 2554.2
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 762.9
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 1705.38
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": 657.92
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 734.69
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 3958.2
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 145.84
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 1381.41
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 1444.08
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 1465.8
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 485.2
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 14307.51
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 482.49
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 2)",
+     "amount": 766.8
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 2)",
+     "amount": 4664.48
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 2)",
+     "amount": 2777.28
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 2)",
+     "amount": 240.42
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 2)",
+     "amount": 1356.15
+    },
+    {
+     "description": "Pallet strapping kit (batch 2)",
+     "amount": 381.02
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 2)",
+     "amount": 556.82
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 2)",
+     "amount": 2423.35
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 2)",
+     "amount": 1258.34
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 2)",
+     "amount": 150.39
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 2)",
+     "amount": 1065.68
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 2)",
+     "amount": 2295.9
+    },
+    {
+     "description": "LED work lamp 24V (batch 2)",
+     "amount": 981.54
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 2)",
+     "amount": 4942.36
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 2)",
+     "amount": 198.44
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 3)",
+     "amount": 456.83
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 3)",
+     "amount": 909.3
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 3)",
+     "amount": 1925.76
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 3)",
+     "amount": 716.94
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 3)",
+     "amount": 406.52
+    },
+    {
+     "description": "Pallet strapping kit (batch 3)",
+     "amount": 994.77
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 3)",
+     "amount": 586.95
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 3)",
+     "amount": 731.2
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 3)",
+     "amount": 1563.75
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 3)",
+     "amount": 292.26
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 3)",
+     "amount": 1295.52
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 3)",
+     "amount": 1160.0
+    },
+    {
+     "description": "LED work lamp 24V (batch 3)",
+     "amount": 1490.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 3)",
+     "amount": 17966.06
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 3)",
+     "amount": 2324.16
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 4)",
+     "amount": 591.2
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 4)",
+     "amount": 1419.42
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 4)",
+     "amount": 3226.8
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 4)",
+     "amount": 1339.92
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 4)",
+     "amount": 1700.95
+    },
+    {
+     "description": "Pallet strapping kit (batch 4)",
+     "amount": 587.92
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 4)",
+     "amount": 288.7
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 4)",
+     "amount": 1153.82
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 4)",
+     "amount": 1469.0
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 4)",
+     "amount": 1495.08
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 4)",
+     "amount": 2026.08
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 4)",
+     "amount": 1992.96
+    },
+    {
+     "description": "LED work lamp 24V (batch 4)",
+     "amount": 1634.4
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 4)",
+     "amount": 15992.58
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 4)",
+     "amount": 826.95
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 5)",
+     "amount": 560.76
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 5)",
+     "amount": 3719.58
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 5)",
+     "amount": 3819.1
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 5)",
+     "amount": 955.15
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 5)",
+     "amount": 1108.75
+    },
+    {
+     "description": "Pallet strapping kit (batch 5)",
+     "amount": 1343.3
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 5)",
+     "amount": 74.42
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 5)",
+     "amount": 692.27
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 5)",
+     "amount": 726.0
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 5)",
+     "amount": 688.05
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 5)",
+     "amount": 164.77
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 5)",
+     "amount": 1020.38
+    }
+   ],
+   "flagged": false
+  },
+  "multipage-5p-na-7": {
+   "vendor_name": "Kunene Office Supplies CC",
+   "invoice_number": "IN0070697",
+   "invoice_date": "2025-07-04",
+   "due_date": "2025-09-02",
+   "currency": "NAD",
+   "subtotal": 105354.65,
+   "tax": 15803.2,
+   "total_amount": 121157.85,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 2488.39
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 1632.55
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2089.0
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 1273.95
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 489.72
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 353.43
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": 476.82
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 565.81
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 633.32
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1295.46
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 3093.7
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 1883.28
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 114.1
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 4135.28
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1511.2
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 2)",
+     "amount": 2379.06
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 2)",
+     "amount": 1360.8
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 2)",
+     "amount": 1380.76
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 2)",
+     "amount": 1209.21
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 2)",
+     "amount": 525.98
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 2)",
+     "amount": 474.96
+    },
+    {
+     "description": "Pallet strapping kit (batch 2)",
+     "amount": 603.64
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 2)",
+     "amount": 176.14
+    },
+    {
+     "description": "LED work lamp 24V (batch 2)",
+     "amount": 1307.88
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 2)",
+     "amount": 361.36
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 2)",
+     "amount": 1472.92
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 2)",
+     "amount": 1164.64
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 2)",
+     "amount": 2175.84
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 2)",
+     "amount": 4528.3
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 2)",
+     "amount": 292.29
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 3)",
+     "amount": 9632.76
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 3)",
+     "amount": 201.46
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 3)",
+     "amount": 1416.95
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 3)",
+     "amount": 1600.24
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 3)",
+     "amount": 538.16
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 3)",
+     "amount": 358.33
+    },
+    {
+     "description": "Pallet strapping kit (batch 3)",
+     "amount": 337.86
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 3)",
+     "amount": 1576.32
+    },
+    {
+     "description": "LED work lamp 24V (batch 3)",
+     "amount": 965.5
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 3)",
+     "amount": 401.28
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 3)",
+     "amount": 534.02
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 3)",
+     "amount": 723.12
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 3)",
+     "amount": 1100.48
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 3)",
+     "amount": 591.68
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 3)",
+     "amount": 416.72
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 4)",
+     "amount": 13560.8
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 4)",
+     "amount": 885.99
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 4)",
+     "amount": 2850.72
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 4)",
+     "amount": 3919.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 4)",
+     "amount": 126.7
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 4)",
+     "amount": 549.2
+    },
+    {
+     "description": "Pallet strapping kit (batch 4)",
+     "amount": 299.18
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 4)",
+     "amount": 1904.88
+    },
+    {
+     "description": "LED work lamp 24V (batch 4)",
+     "amount": 533.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 4)",
+     "amount": 1542.24
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 4)",
+     "amount": 1298.28
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 4)",
+     "amount": 344.93
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 4)",
+     "amount": 1790.0
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 4)",
+     "amount": 5288.4
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 4)",
+     "amount": 226.88
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 5)",
+     "amount": 8389.2
+    }
+   ],
+   "flagged": false
+  },
+  "multipage-8p-us-9": {
+   "vendor_name": "Redwood Office Supplies Corp",
+   "invoice_number": "TN-12080",
+   "invoice_date": "2025-04-07",
+   "due_date": "2025-05-07",
+   "currency": "USD",
+   "subtotal": 209524.65,
+   "tax": 14666.73,
+   "total_amount": 224191.38,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 2130.48
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 8896.7
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 567.6
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 1381.76
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 464.94
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 710.4
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 838.24
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 182.52
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": 1404.48
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 867.86
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 946.16
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 1265.76
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 780.81
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 4767.21
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 1512.9
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 2)",
+     "amount": 2425.16
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 2)",
+     "amount": 2162.97
+    },
+    {
+     "description": "LED work lamp 24V (batch 2)",
+     "amount": 413.16
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 2)",
+     "amount": 2672.73
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 2)",
+     "amount": 91.2
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 2)",
+     "amount": 1085.91
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 2)",
+     "amount": 1588.41
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 2)",
+     "amount": 290.85
+    },
+    {
+     "description": "Pallet strapping kit (batch 2)",
+     "amount": 817.95
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 2)",
+     "amount": 321.36
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 2)",
+     "amount": 760.41
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 2)",
+     "amount": 642.3
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 2)",
+     "amount": 758.22
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 2)",
+     "amount": 2260.11
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 2)",
+     "amount": 1060.62
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 3)",
+     "amount": 2256.69
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 3)",
+     "amount": 18112.99
+    },
+    {
+     "description": "LED work lamp 24V (batch 3)",
+     "amount": 516.0
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 3)",
+     "amount": 897.75
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 3)",
+     "amount": 422.88
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 3)",
+     "amount": 1644.5
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 3)",
+     "amount": 1552.8
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 3)",
+     "amount": 419.9
+    },
+    {
+     "description": "Pallet strapping kit (batch 3)",
+     "amount": 157.47
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 3)",
+     "amount": 116.64
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 3)",
+     "amount": 622.95
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 3)",
+     "amount": 230.38
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 3)",
+     "amount": 707.58
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 3)",
+     "amount": 6643.71
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 3)",
+     "amount": 799.77
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 4)",
+     "amount": 2341.74
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 4)",
+     "amount": 9008.88
+    },
+    {
+     "description": "LED work lamp 24V (batch 4)",
+     "amount": 985.05
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 4)",
+     "amount": 1392.5
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 4)",
+     "amount": 1026.75
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 4)",
+     "amount": 1458.32
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 4)",
+     "amount": 1182.94
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 4)",
+     "amount": 311.5
+    },
+    {
+     "description": "Pallet strapping kit (batch 4)",
+     "amount": 1239.21
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 4)",
+     "amount": 537.25
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 4)",
+     "amount": 211.44
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 4)",
+     "amount": 614.52
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 4)",
+     "amount": 1309.68
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 4)",
+     "amount": 3687.6
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 4)",
+     "amount": 1524.9
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 5)",
+     "amount": 2309.88
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 5)",
+     "amount": 1710.05
+    },
+    {
+     "description": "LED work lamp 24V (batch 5)",
+     "amount": 930.2
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 5)",
+     "amount": 506.12
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 5)",
+     "amount": 219.01
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 5)",
+     "amount": 1218.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 5)",
+     "amount": 1618.78
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 5)",
+     "amount": 162.0
+    },
+    {
+     "description": "Pallet strapping kit (batch 5)",
+     "amount": 358.02
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 5)",
+     "amount": 235.05
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 5)",
+     "amount": 612.95
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 5)",
+     "amount": 367.71
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 5)",
+     "amount": 174.61
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 5)",
+     "amount": 4299.36
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 5)",
+     "amount": 2851.85
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 6)",
+     "amount": 1810.12
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 6)",
+     "amount": 6807.0
+    },
+    {
+     "description": "LED work lamp 24V (batch 6)",
+     "amount": 1355.0
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 6)",
+     "amount": 2434.5
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 6)",
+     "amount": 1007.65
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 6)",
+     "amount": 285.76
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 6)",
+     "amount": 1404.9
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 6)",
+     "amount": 48.0
+    },
+    {
+     "description": "Pallet strapping kit (batch 6)",
+     "amount": 458.67
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 6)",
+     "amount": 327.6
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 6)",
+     "amount": 911.84
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 6)",
+     "amount": 1040.2
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 6)",
+     "amount": 635.58
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 6)",
+     "amount": 3002.04
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 6)",
+     "amount": 1564.24
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 7)",
+     "amount": 4333.38
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 7)",
+     "amount": 12772.97
+    },
+    {
+     "description": "LED work lamp 24V (batch 7)",
+     "amount": 1081.71
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 7)",
+     "amount": 3581.3
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 7)",
+     "amount": 521.18
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 7)",
+     "amount": 1576.62
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 7)",
+     "amount": 1072.32
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 7)",
+     "amount": 199.62
+    },
+    {
+     "description": "Pallet strapping kit (batch 7)",
+     "amount": 1407.12
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 7)",
+     "amount": 790.68
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 7)",
+     "amount": 582.96
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 7)",
+     "amount": 667.08
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 7)",
+     "amount": 655.83
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 7)",
+     "amount": 5381.36
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 7)",
+     "amount": 310.03
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 8)",
+     "amount": 1090.36
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 8)",
+     "amount": 22060.48
+    },
+    {
+     "description": "LED work lamp 24V (batch 8)",
+     "amount": 125.02
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 8)",
+     "amount": 677.58
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 8)",
+     "amount": 582.9
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 8)",
+     "amount": 362.73
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 8)",
+     "amount": 1315.8
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 8)",
+     "amount": 55.8
+    },
+    {
+     "description": "Pallet strapping kit (batch 8)",
+     "amount": 625.28
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 8)",
+     "amount": 285.64
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 8)",
+     "amount": 494.6
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 8)",
+     "amount": 244.06
+    }
+   ],
+   "flagged": false
+  },
+  "multipage-8p-na-10": {
+   "vendor_name": "Erongo Office Supplies CC",
+   "invoice_number": "2026/9667",
+   "invoice_date": "2025-03-10",
+   "due_date": "2025-04-09",
+   "currency": "NAD",
+   "subtotal": 188667.92,
+   "tax": 28300.19,
+   "total_amount": 216968.11,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1107.2
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1241.9
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 8960.16
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 446.68
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": 777.7
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 972.27
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 885.27
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 619.95
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 172.28
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 2882.72
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 1645.4
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": 603.76
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 6318.9
+    },
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2434.15
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 390.6
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 2)",
+     "amount": 723.54
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 2)",
+     "amount": 453.97
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 2)",
+     "amount": 3225.06
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 2)",
+     "amount": 363.65
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 2)",
+     "amount": 304.81
+    },
+    {
+     "description": "LED work lamp 24V (batch 2)",
+     "amount": 149.1
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 2)",
+     "amount": 2322.53
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 2)",
+     "amount": 1393.3
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 2)",
+     "amount": 136.24
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 2)",
+     "amount": 2542.5
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 2)",
+     "amount": 1562.28
+    },
+    {
+     "description": "Pallet strapping kit (batch 2)",
+     "amount": 326.64
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 2)",
+     "amount": 555.5
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 2)",
+     "amount": 2131.64
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 2)",
+     "amount": 465.6
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 3)",
+     "amount": 638.7
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 3)",
+     "amount": 530.96
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 3)",
+     "amount": 10850.8
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 3)",
+     "amount": 236.05
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 3)",
+     "amount": 631.91
+    },
+    {
+     "description": "LED work lamp 24V (batch 3)",
+     "amount": 596.0
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 3)",
+     "amount": 3130.74
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 3)",
+     "amount": 985.56
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 3)",
+     "amount": 1355.0
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 3)",
+     "amount": 4140.18
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 3)",
+     "amount": 633.96
+    },
+    {
+     "description": "Pallet strapping kit (batch 3)",
+     "amount": 1164.73
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 3)",
+     "amount": 1832.55
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 3)",
+     "amount": 2279.72
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 3)",
+     "amount": 752.31
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 4)",
+     "amount": 724.44
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 4)",
+     "amount": 2048.79
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 4)",
+     "amount": 8943.08
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 4)",
+     "amount": 679.0
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 4)",
+     "amount": 529.2
+    },
+    {
+     "description": "LED work lamp 24V (batch 4)",
+     "amount": 1503.84
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 4)",
+     "amount": 389.0
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 4)",
+     "amount": 121.69
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 4)",
+     "amount": 130.43
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 4)",
+     "amount": 1550.72
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 4)",
+     "amount": 1935.6
+    },
+    {
+     "description": "Pallet strapping kit (batch 4)",
+     "amount": 395.76
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 4)",
+     "amount": 2939.7
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 4)",
+     "amount": 1666.08
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 4)",
+     "amount": 193.2
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 5)",
+     "amount": 260.46
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 5)",
+     "amount": 1070.49
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 5)",
+     "amount": 15068.94
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 5)",
+     "amount": 857.14
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 5)",
+     "amount": 1446.48
+    },
+    {
+     "description": "LED work lamp 24V (batch 5)",
+     "amount": 1562.3
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 5)",
+     "amount": 2831.5
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 5)",
+     "amount": 160.5
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 5)",
+     "amount": 1088.52
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 5)",
+     "amount": 3235.0
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 5)",
+     "amount": 617.12
+    },
+    {
+     "description": "Pallet strapping kit (batch 5)",
+     "amount": 177.25
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 5)",
+     "amount": 3201.24
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 5)",
+     "amount": 366.01
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 5)",
+     "amount": 155.07
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 6)",
+     "amount": 420.76
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 6)",
+     "amount": 2059.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 6)",
+     "amount": 3653.0
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 6)",
+     "amount": 402.36
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 6)",
+     "amount": 275.2
+    },
+    {
+     "description": "LED work lamp 24V (batch 6)",
+     "amount": 146.82
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 6)",
+     "amount": 572.28
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 6)",
+     "amount": 1014.24
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 6)",
+     "amount": 1225.76
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 6)",
+     "amount": 2736.84
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 6)",
+     "amount": 1419.05
+    },
+    {
+     "description": "Pallet strapping kit (batch 6)",
+     "amount": 577.4
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 6)",
+     "amount": 3804.43
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 6)",
+     "amount": 297.36
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 6)",
+     "amount": 374.71
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 7)",
+     "amount": 700.02
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 7)",
+     "amount": 320.85
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 7)",
+     "amount": 13796.82
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 7)",
+     "amount": 703.04
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 7)",
+     "amount": 255.36
+    },
+    {
+     "description": "LED work lamp 24V (batch 7)",
+     "amount": 642.16
+    },
+    {
+     "description": "Safety boots, steel toe, size 9 (batch 7)",
+     "amount": 471.56
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50) (batch 7)",
+     "amount": 652.4
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4) (batch 7)",
+     "amount": 526.05
+    },
+    {
+     "description": "Brake pads, trailer axle set (batch 7)",
+     "amount": 528.69
+    },
+    {
+     "description": "Air filter element, heavy duty (batch 7)",
+     "amount": 230.39
+    },
+    {
+     "description": "Pallet strapping kit (batch 7)",
+     "amount": 564.48
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum (batch 7)",
+     "amount": 3078.1
+    },
+    {
+     "description": "Toner cartridge, black, high yield (batch 7)",
+     "amount": 3536.64
+    },
+    {
+     "description": "Angle grinder discs 115mm (10) (batch 7)",
+     "amount": 816.96
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams (batch 8)",
+     "amount": 1503.6
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m (batch 8)",
+     "amount": 280.14
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive (batch 8)",
+     "amount": 9004.2
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12) (batch 8)",
+     "amount": 257.0
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre (batch 8)",
+     "amount": 96.65
+    }
+   ],
+   "flagged": false
+  },
+  "freight-carrier-us-1": {
+   "vendor_name": "Redwood Line Haul Co",
+   "invoice_number": "2026/4214",
+   "invoice_date": "2026-05-01",
+   "due_date": "2026-05-31",
+   "currency": "USD",
+   "subtotal": 1376.99,
+   "tax": 122.21,
+   "total_amount": 1499.2,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Felixstowe - Leeds",
+     "amount": 940.08
+    },
+    {
+     "description": "Fuel surcharge 18%",
+     "amount": 169.21
+    },
+    {
+     "description": "Tarping fee",
+     "amount": 28.65
+    },
+    {
+     "description": "Toll fees recovered",
+     "amount": 118.07
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 120.98
+    }
+   ],
+   "flagged": false
+  },
+  "freight-carrier-za-3": {
+   "vendor_name": "Karoo Carriers (Pty) Ltd",
+   "invoice_number": "INV-2026-15508",
+   "invoice_date": "2026-04-07",
+   "due_date": "2026-05-07",
+   "currency": "ZAR",
+   "subtotal": 43343.94,
+   "tax": 6501.59,
+   "total_amount": 49845.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Kitwe - Walvis Bay",
+     "amount": 34978.05
+    },
+    {
+     "description": "Fuel surcharge 22.5%",
+     "amount": 7870.06
+    },
+    {
+     "description": "Tarping fee",
+     "amount": 495.83
+    }
+   ],
+   "flagged": false
+  },
+  "freight-carrier-za-4": {
+   "vendor_name": "Drakensig Freight (Pty) Ltd",
+   "invoice_number": "2026/2251",
+   "invoice_date": "2026-01-18",
+   "due_date": "2026-02-17",
+   "currency": "ZAR",
+   "subtotal": 21279.25,
+   "tax": 3191.89,
+   "total_amount": 24471.14,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Durban - Ndola",
+     "amount": 15898.47
+    },
+    {
+     "description": "Fuel surcharge 22.5%",
+     "amount": 3577.16
+    },
+    {
+     "description": "Toll fees recovered",
+     "amount": 593.1
+    },
+    {
+     "description": "Redelivery charge",
+     "amount": 1210.52
+    }
+   ],
+   "flagged": false
+  },
+  "freight-carrier-na-5": {
+   "vendor_name": "Namib Sands Transport (Pty) Ltd",
+   "invoice_number": "AS-903",
+   "invoice_date": "2025-03-16",
+   "due_date": "2025-04-15",
+   "currency": "NAD",
+   "subtotal": 28943.29,
+   "tax": 4341.49,
+   "total_amount": 33284.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Windhoek - Lusaka",
+     "amount": 23026.23
+    },
+    {
+     "description": "Fuel surcharge 18%",
+     "amount": 4144.72
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 974.58
+    },
+    {
+     "description": "Tarping fee",
+     "amount": 797.76
+    }
+   ],
+   "flagged": false
+  },
+  "freight-carrier-na-6": {
+   "vendor_name": "Brandkop Trucking (Pty) Ltd",
+   "invoice_number": "BC-65643",
+   "invoice_date": "2026-04-05",
+   "due_date": "2026-05-05",
+   "currency": "NAD",
+   "subtotal": 18841.11,
+   "tax": 2826.17,
+   "total_amount": 21667.28,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Rotterdam - Duisburg",
+     "amount": 12936.86
+    },
+    {
+     "description": "Fuel surcharge 15%",
+     "amount": 1940.53
+    },
+    {
+     "description": "Toll fees recovered",
+     "amount": 1428.18
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 1809.74
+    },
+    {
+     "description": "Tarping fee",
+     "amount": 725.8
+    }
+   ],
+   "flagged": false
+  },
+  "freight-clearing-na-1": {
+   "vendor_name": "Erongo Border Services (Pty) Ltd",
+   "invoice_number": "KN-71210",
+   "invoice_date": "2026-08-02",
+   "due_date": "2026-08-09",
+   "currency": "NAD",
+   "subtotal": 16655.5,
+   "tax": 619.17,
+   "total_amount": 17274.67,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Import VAT paid on behalf (disbursement)",
+     "amount": 4279.34
+    },
+    {
+     "description": "Container storage, 4 days (disbursement)",
+     "amount": 2505.39
+    },
+    {
+     "description": "Port charges - wharfage (disbursement)",
+     "amount": 5742.94
+    },
+    {
+     "description": "Customs clearance fee",
+     "amount": 2674.82
+    },
+    {
+     "description": "Cargo inspection attendance",
+     "amount": 965.29
+    },
+    {
+     "description": "Documentation fee",
+     "amount": 487.72
+    }
+   ],
+   "flagged": false
+  },
+  "freight-clearing-na-2": {
+   "vendor_name": "Etosha Gate Border Services (Pty) Ltd",
+   "invoice_number": "2026/4896",
+   "invoice_date": "2026-05-20",
+   "due_date": "2026-05-27",
+   "currency": "NAD",
+   "subtotal": 19795.95,
+   "tax": 247.4,
+   "total_amount": 20043.35,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Customs duty (disbursement)",
+     "amount": 6205.79
+    },
+    {
+     "description": "Container storage, 4 days (disbursement)",
+     "amount": 2676.45
+    },
+    {
+     "description": "Import VAT paid on behalf (disbursement)",
+     "amount": 9264.4
+    },
+    {
+     "description": "Cargo inspection attendance",
+     "amount": 716.72
+    },
+    {
+     "description": "Delivery order handling",
+     "amount": 449.55
+    },
+    {
+     "description": "Bill of entry preparation",
+     "amount": 483.04
+    }
+   ],
+   "flagged": false
+  },
+  "freight-clearing-za-4": {
+   "vendor_name": "Suidkus Shipping Agencies CC",
+   "invoice_number": "INV-2026-86335",
+   "invoice_date": "2025-01-22",
+   "due_date": "2025-01-29",
+   "currency": "ZAR",
+   "subtotal": 45020.98,
+   "tax": 599.98,
+   "total_amount": 45620.96,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Shipping line release fee (disbursement)",
+     "amount": 1424.68
+    },
+    {
+     "description": "Import VAT paid on behalf (disbursement)",
+     "amount": 34537.65
+    },
+    {
+     "description": "Container storage, 4 days (disbursement)",
+     "amount": 5058.76
+    },
+    {
+     "description": "Customs clearance fee",
+     "amount": 2543.31
+    },
+    {
+     "description": "Bill of entry preparation",
+     "amount": 830.15
+    },
+    {
+     "description": "Cargo inspection attendance",
+     "amount": 626.43
+    }
+   ],
+   "flagged": false
+  },
+  "freight-clearing-za-5": {
+   "vendor_name": "Klipspruit Clearing & Forwarding (Pty) Ltd",
+   "invoice_number": "2026/5129",
+   "invoice_date": "2026-08-22",
+   "due_date": "2026-08-29",
+   "currency": "ZAR",
+   "subtotal": 9545.85,
+   "tax": 240.62,
+   "total_amount": 9786.47,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Shipping line release fee (disbursement)",
+     "amount": 2012.67
+    },
+    {
+     "description": "Container storage, 4 days (disbursement)",
+     "amount": 2669.0
+    },
+    {
+     "description": "Import VAT paid on behalf (disbursement)",
+     "amount": 3260.05
+    },
+    {
+     "description": "Delivery order handling",
+     "amount": 525.78
+    },
+    {
+     "description": "Documentation fee",
+     "amount": 414.34
+    },
+    {
+     "description": "Bill of entry preparation",
+     "amount": 664.01
+    }
+   ],
+   "flagged": false
+  },
+  "freight-trip-reference-2": {
+   "vendor_name": "Drakensig Transport (Pty) Ltd",
+   "invoice_number": "TL-96821",
+   "invoice_date": "2025-08-19",
+   "due_date": null,
+   "currency": "ZAR",
+   "subtotal": 49181.56,
+   "tax": 7377.23,
+   "total_amount": 56558.79,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Cross-border transit {a} - {b}",
+     "amount": 45076.41
+    },
+    {
+     "description": "Abnormal load escort",
+     "amount": 4105.15
+    }
+   ],
+   "flagged": false
+  },
+  "freight-trip-reference-3": {
+   "vendor_name": "Zambezi Reach Transport Limited",
+   "invoice_number": "INV-2026-94104",
+   "invoice_date": "2025-07-03",
+   "due_date": "2025-09-01",
+   "currency": "ZMW",
+   "subtotal": 15769.2,
+   "tax": 2523.07,
+   "total_amount": 18292.27,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Abnormal load escort",
+     "amount": 6272.36
+    },
+    {
+     "description": "Local delivery, 8t rigid",
+     "amount": 9496.84
+    }
+   ],
+   "flagged": false
+  },
+  "handwritten-invoice-book-average-3": {
+   "vendor_name": "Kafue Office Supplies Limited",
+   "invoice_number": "3738",
+   "invoice_date": "2025-10-29",
+   "due_date": "2025-11-28",
+   "currency": "ZMW",
+   "subtotal": 3658.63,
+   "tax": 585.38,
+   "total_amount": 4244.01,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 2875.11
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 783.52
+    }
+   ],
+   "flagged": false
+  },
+  "handwritten-invoice-book-average-4": {
+   "vendor_name": "Brandkop Office Supplies (Pty) Ltd",
+   "invoice_number": "1168",
+   "invoice_date": "2026-05-16",
+   "due_date": "2026-05-30",
+   "currency": "NAD",
+   "subtotal": 16252.05,
+   "tax": 2437.81,
+   "total_amount": 18689.86,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 1113.93
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 11436.8
+    },
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 613.74
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 3087.58
+    }
+   ],
+   "flagged": false
+  },
+  "handwritten-invoice-book-poor-7": {
+   "vendor_name": "Mukuba Workshop Supplies Ltd",
+   "invoice_number": "6755",
+   "invoice_date": "2025-02-21",
+   "due_date": "2025-03-23",
+   "currency": "ZMW",
+   "subtotal": 5396.13,
+   "tax": 863.38,
+   "total_amount": 6259.51,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 968.41
+    },
+    {
+     "description": "Mtrile work gloves, size L (pack 12)",
+     "amount": 1538.76
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (A)",
+     "amount": 2888.96
+    }
+   ],
+   "flagged": false
+  },
+  "photo-perspective-mild": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-perspective-moderate": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-perspective-severe": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-02-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-rotate-small-moderate": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "photo-rotate-small-severe": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "photo-orientation-mild": {
+   "vendor_name": "Prairie Workshop Supplies LLC",
+   "invoice_number": "IN0099973",
+   "invoice_date": "2025-12-06",
+   "due_date": "2025-12-20",
+   "currency": "USD",
+   "subtotal": 13873.38,
+   "tax": 1231.26,
+   "total_amount": 15104.64,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3899.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 629.75
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 7525.35
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1818.78
+    }
+   ],
+   "flagged": false
+  },
+  "photo-orientation-severe": {
+   "vendor_name": "Prairie Workshop Supplies LLC",
+   "invoice_number": "IN0099973",
+   "invoice_date": "2025-06-12",
+   "due_date": "2025-06-20",
+   "currency": "USD",
+   "subtotal": 13873.38,
+   "tax": 1231.26,
+   "total_amount": 15104.64,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3899.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 629.75
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 7525.35
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1818.78
+    }
+   ],
+   "flagged": false
+  },
+  "photo-motion-blur-mild": {
+   "vendor_name": "Wolds Workshop Supplies plc",
+   "invoice_number": "050179",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-09-01",
+   "currency": "GBP",
+   "subtotal": 14953.29,
+   "tax": 2990.66,
+   "total_amount": 17943.95,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 3737.0
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 4002.84
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 3536.0
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3677.45
+    }
+   ],
+   "flagged": false
+  },
+  "photo-motion-blur-moderate": {
+   "vendor_name": "Wolds Workshop Supplies plc",
+   "invoice_number": "050179",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-09-01",
+   "currency": "GBP",
+   "subtotal": 14953.29,
+   "tax": 2990.66,
+   "total_amount": 17943.95,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 3737.0
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 4002.84
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 3536.0
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3677.45
+    }
+   ],
+   "flagged": false
+  },
+  "photo-motion-blur-severe": {
+   "vendor_name": "Wolds Workshop Supplies plc",
+   "invoice_number": "050179",
+   "invoice_date": "2025-08-03",
+   "due_date": "2025-09-01",
+   "currency": "GBP",
+   "subtotal": 14953.29,
+   "tax": 2990.66,
+   "total_amount": 17943.95,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 3737.0
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 4002.84
+    },
+    {
+     "description": "Ratchet straps 30mm x 9m (4)",
+     "amount": 3536.0
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3677.45
+    }
+   ],
+   "flagged": false
+  },
+  "photo-defocus-blur-mild": {
+   "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+   "invoice_number": "INV-2026-44556",
+   "invoice_date": "2025-09-29",
+   "due_date": "2025-10-29",
+   "currency": "NAD",
+   "subtotal": 33324.16,
+   "tax": 4998.62,
+   "total_amount": 38322.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Walvis Bay - Lubumbashi",
+     "amount": 26912.73
+    },
+    {
+     "description": "Fuel surcharge 15%",
+     "amount": 4036.91
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 1459.04
+    },
+    {
+     "description": "Waiting time at consignee",
+     "amount": 915.48
+    }
+   ],
+   "flagged": false
+  },
+  "photo-defocus-blur-severe": {
+   "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+   "invoice_number": "INV-2024-44556",
+   "invoice_date": "2025-09-29",
+   "due_date": "2025-10-29",
+   "currency": "NAD",
+   "subtotal": 33324.16,
+   "tax": 4998.62,
+   "total_amount": 38322.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Walvis Bay - Lubumbashi",
+     "amount": 26912.73
+    },
+    {
+     "description": "Fuel surcharge 15%",
+     "amount": 4036.91
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 1459.06
+    },
+    {
+     "description": "Waiting time at consignee",
+     "amount": 915.48
+    }
+   ],
+   "flagged": false
+  },
+  "photo-low-light-moderate": {
+   "vendor_name": "Copperline Workshop Supplies Ltd",
+   "invoice_number": "F-26-8395",
+   "invoice_date": "2025-04-11",
+   "due_date": "2025-05-11",
+   "currency": "ZMW",
+   "subtotal": 48021.62,
+   "tax": 7683.46,
+   "total_amount": 55705.08,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": 402.72
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 42186.24
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1835.9
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 3596.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-low-light-severe": {
+   "vendor_name": "Copperline Workshop Supplies Ltd",
+   "invoice_number": "F-26-8395",
+   "invoice_date": "2025-04-11",
+   "due_date": "2025-05-11",
+   "currency": "ZMW",
+   "subtotal": 48021.62,
+   "tax": 7683.46,
+   "total_amount": 55705.08,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": 402.72
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 42186.24
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1835.9
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 3596.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-shadow-mild": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-shadow-moderate": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-shadow-severe": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-jpeg-mild": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "photo-low-res-mild": {
+   "vendor_name": "Prairie Workshop Supplies LLC",
+   "invoice_number": "IN0099973",
+   "invoice_date": "2025-12-06",
+   "due_date": "2025-12-20",
+   "currency": "USD",
+   "subtotal": 13873.38,
+   "tax": 1231.26,
+   "total_amount": 15104.64,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3899.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 629.75
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 7525.35
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1818.78
+    }
+   ],
+   "flagged": false
+  },
+  "photo-low-res-moderate": {
+   "vendor_name": "Prairie Workshop Supplies LLC",
+   "invoice_number": "IN0099973",
+   "invoice_date": "2025-12-06",
+   "due_date": "2025-12-20",
+   "currency": "USD",
+   "subtotal": 13873.38,
+   "tax": 1231.26,
+   "total_amount": 15104.64,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3899.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 629.75
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 7525.35
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1818.78
+    }
+   ],
+   "flagged": false
+  },
+  "photo-low-res-severe": {
+   "vendor_name": "Prairie Workshop Supplies LLC",
+   "invoice_number": "IN0099973",
+   "invoice_date": "2025-12-06",
+   "due_date": "2025-12-20",
+   "currency": "USD",
+   "subtotal": 13873.38,
+   "tax": 1231.26,
+   "total_amount": 15104.64,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3899.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 629.75
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 7525.35
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1818.78
+    }
+   ],
+   "flagged": false
+  },
+  "photo-crumple-mild": {
+   "vendor_name": "Wolds Workshop Supplies plc",
+   "invoice_number": "050179",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-09-01",
+   "currency": "GBP",
+   "subtotal": 14953.29,
+   "tax": 2990.66,
+   "total_amount": 17943.95,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 3737.0
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 4002.84
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 3536.0
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3677.45
+    }
+   ],
+   "flagged": false
+  },
+  "photo-crumple-moderate": {
+   "vendor_name": "Wolds Workshop Supplies plc",
+   "invoice_number": "050179",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-09-01",
+   "currency": "GBP",
+   "subtotal": 14953.29,
+   "tax": 2990.66,
+   "total_amount": 17943.95,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 3737.0
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 4002.84
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 3536.0
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3677.45
+    }
+   ],
+   "flagged": false
+  },
+  "photo-coffee-stain-moderate": {
+   "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+   "invoice_number": "INV-2026-44556",
+   "invoice_date": "2025-09-29",
+   "due_date": "2025-10-29",
+   "currency": "NAD",
+   "subtotal": 33324.16,
+   "tax": 4998.62,
+   "total_amount": 38322.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Walvis Bay - Lubumbashi",
+     "amount": 26912.73
+    },
+    {
+     "description": "Fuel surcharge 15%",
+     "amount": 4036.91
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 1459.04
+    },
+    {
+     "description": "Waiting time at consignee",
+     "amount": 915.48
+    }
+   ],
+   "flagged": false
+  },
+  "photo-annotations-moderate": {
+   "vendor_name": "Copperline Workshop Supplies Ltd",
+   "invoice_number": "F-26-8395",
+   "invoice_date": "2025-04-11",
+   "due_date": "2025-05-11",
+   "currency": "ZMW",
+   "subtotal": 48021.62,
+   "tax": 7683.46,
+   "total_amount": 55705.08,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": 402.72
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 42186.24
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1835.9
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 3596.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-crop-edges-mild": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-crop-edges-moderate": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-crop-edges-severe": {
+   "vendor_name": "Suidkus Workshop",
+   "invoice_number": "IN0684776",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "photo-screen-photo-mild": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "photo-screen-photo-moderate": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "photo-screen-photo-severe": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "photo-combo-mild": {
+   "vendor_name": "Prairie Workshop Supplies LLC",
+   "invoice_number": "IN0099973",
+   "invoice_date": "2025-12-06",
+   "due_date": "2025-12-20",
+   "currency": "USD",
+   "subtotal": 13873.38,
+   "tax": 1231.26,
+   "total_amount": 15104.64,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3899.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 629.75
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 7525.35
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1818.78
+    }
+   ],
+   "flagged": false
+  },
+  "photo-combo-severe": {
+   "vendor_name": "Prairie Workshop Supplies LLC",
+   "invoice_number": "IN0099973",
+   "invoice_date": "2025-12-06",
+   "due_date": "2025-12-20",
+   "currency": "USD",
+   "subtotal": 13873.38,
+   "tax": 1231.26,
+   "total_amount": 15104.64,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3899.5
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 629.75
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 7525.35
+    },
+    {
+     "description": "Copy paper A4 80gsm, box of 5 reams",
+     "amount": 1818.78
+    }
+   ],
+   "flagged": false
+  },
+  "scan-grayscale-scan-mild": {
+   "vendor_name": "Wolds Workshop Supplies plc",
+   "invoice_number": "050179",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-09-01",
+   "currency": "GBP",
+   "subtotal": 14953.29,
+   "tax": 2990.66,
+   "total_amount": 17943.95,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 3737.0
+    },
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 4002.84
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 3536.0
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3677.45
+    }
+   ],
+   "flagged": false
+  },
+  "scan-noise-mild": {
+   "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+   "invoice_number": "INV-2026-44556",
+   "invoice_date": "2025-09-29",
+   "due_date": "2025-10-29",
+   "currency": "NAD",
+   "subtotal": 33324.16,
+   "tax": 4998.62,
+   "total_amount": 38322.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Walvis Bay - Lubumbashi",
+     "amount": 26912.73
+    },
+    {
+     "description": "Fuel surcharge 15%",
+     "amount": 4036.91
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 1459.04
+    },
+    {
+     "description": "Waiting time at consignee",
+     "amount": 915.48
+    }
+   ],
+   "flagged": false
+  },
+  "scan-noise-moderate": {
+   "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+   "invoice_number": "INV-2026-44556",
+   "invoice_date": "2025-09-29",
+   "due_date": "2025-10-29",
+   "currency": "NAD",
+   "subtotal": 33324.16,
+   "tax": 4998.62,
+   "total_amount": 38322.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Walvis Bay - Lubumbashi",
+     "amount": 26912.73
+    },
+    {
+     "description": "Fuel surcharge 15%",
+     "amount": 4036.91
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 1459.04
+    },
+    {
+     "description": "Waiting time at consignee",
+     "amount": 915.48
+    }
+   ],
+   "flagged": false
+  },
+  "scan-noise-severe": {
+   "vendor_name": "Skeleton Bay Logistics (Pty) Ltd",
+   "invoice_number": "INV-2026-44556",
+   "invoice_date": "2025-09-29",
+   "due_date": "2025-10-29",
+   "currency": "NAD",
+   "subtotal": 33324.16,
+   "tax": 4998.62,
+   "total_amount": 38322.78,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Linehaul Walvis Bay - Lubumbashi",
+     "amount": 26912.73
+    },
+    {
+     "description": "Fuel surcharge 15%",
+     "amount": 4036.91
+    },
+    {
+     "description": "Border crossing fee",
+     "amount": 1459.04
+    },
+    {
+     "description": "Waiting time at consignee",
+     "amount": 915.48
+    }
+   ],
+   "flagged": false
+  },
+  "scan-fax-moderate": {
+   "vendor_name": "Copperline Workshop Supplies Ltd",
+   "invoice_number": "F-26-8395",
+   "invoice_date": "2025-04-11",
+   "due_date": "2025-05-11",
+   "currency": "ZMW",
+   "subtotal": 48021.62,
+   "tax": 7683.46,
+   "total_amount": 55705.08,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": 402.72
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 42186.24
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 1835.9
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 3596.76
+    }
+   ],
+   "flagged": false
+  },
+  "scan-punch-holes-severe": {
+   "vendor_name": "Suidkus Workshop Supplies (Pty) Ltd",
+   "invoice_number": "IN0084778",
+   "invoice_date": "2025-08-02",
+   "due_date": "2025-08-16",
+   "currency": "ZAR",
+   "subtotal": 11332.71,
+   "tax": 1699.91,
+   "total_amount": 13032.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 2539.08
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 3835.25
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 2167.62
+    },
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": 2790.76
+    }
+   ],
+   "flagged": false
+  },
+  "scan-stamp-mild": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "scan-stamp-moderate": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "scan-stamp-severe": {
+   "vendor_name": "Okavango Hardware (Pty) Ltd",
+   "invoice_number": "INV-2026-70022",
+   "invoice_date": "2025-09-23",
+   "due_date": "2025-11-22",
+   "currency": "NAD",
+   "subtotal": 38696.11,
+   "tax": 5804.42,
+   "total_amount": 44500.53,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Toner cartridge, black, high yield",
+     "amount": 7604.94
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 4451.44
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 547.58
+    },
+    {
+     "description": "Truck tyre 315/80R22.5 drive",
+     "amount": 26092.15
+    }
+   ],
+   "flagged": false
+  },
+  "hard-po-beside-invoice-number-3": {
+   "vendor_name": "Blouberg Engineering Supplies (Pty) Ltd",
+   "invoice_number": "ABCINV832356",
+   "invoice_date": "2026-05-14",
+   "due_date": "2026-06-13",
+   "currency": "ZAR",
+   "subtotal": 15093.58,
+   "tax": 2264.04,
+   "total_amount": 17357.62,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 180.24
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 7703.12
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 6519.8
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 690.42
+    }
+   ],
+   "flagged": false
+  },
+  "hard-lines-vs-subtotal": {
+   "vendor_name": "Blouberg Tyre & Parts (Pty) Ltd",
+   "invoice_number": "IN0009065",
+   "invoice_date": "2026-03-14",
+   "due_date": "2026-04-13",
+   "currency": "ZAR",
+   "subtotal": 10661.48,
+   "tax": 1494.6,
+   "total_amount": 12156.08,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Hex bolts M12 x 50 galvanised (box 50)",
+     "amount": 304.24
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": 1695.66
+    },
+    {
+     "description": "Ratchet straps 50mm x 9m (4)",
+     "amount": 3961.98
+    },
+    {
+     "description": "LED work lamp 24V",
+     "amount": 4002.12
+    }
+   ],
+   "flagged": false
+  },
+  "hard-total-small-residual": {
+   "vendor_name": "Erongo Engineering Supplies (Pty) Ltd",
+   "invoice_number": "2026/9165",
+   "invoice_date": "2025-09-08",
+   "due_date": "2025-10-08",
+   "currency": "NAD",
+   "subtotal": 8732.29,
+   "tax": 1309.84,
+   "total_amount": 10443.82,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": 828.35
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": 1168.71
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 1358.99
+    },
+    {
+     "description": "Engine oil 15W-40, 20 L drum",
+     "amount": 5376.24
+    }
+   ],
+   "flagged": true
+  },
+  "credit-note-minus-za": {
+   "vendor_name": "Suidkus Packaging (Pty) Ltd",
+   "invoice_number": "CN-2026-0933",
+   "invoice_date": "2026-02-28",
+   "due_date": null,
+   "currency": "ZAR",
+   "subtotal": -7010.28,
+   "tax": -1051.54,
+   "total_amount": -8061.82,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": -5209.6
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": -1800.68
+    }
+   ],
+   "flagged": false
+  },
+  "credit-note-minus-gb": {
+   "vendor_name": "Severn Workshop Supplies plc",
+   "invoice_number": "CN060662",
+   "invoice_date": "2026-06-23",
+   "due_date": null,
+   "currency": "GBP",
+   "subtotal": -3154.44,
+   "tax": -630.89,
+   "total_amount": -3785.33,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": -3154.44
+    }
+   ],
+   "flagged": false
+  },
+  "credit-ndc-na": {
+   "vendor_name": "Namib Sands Workshop Supplies (Pty) Ltd",
+   "invoice_number": "NdC22806",
+   "invoice_date": "2026-09-02",
+   "due_date": null,
+   "currency": "NAD",
+   "subtotal": -6372.69,
+   "tax": -955.9,
+   "total_amount": -7328.59,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Angle grinder discs 115mm (10)",
+     "amount": -2391.62
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": -3981.07
+    }
+   ],
+   "flagged": false
+  },
+  "credit-ndc-za-ref": {
+   "vendor_name": "Kransberg Tyre & Parts (Pty) Ltd",
+   "invoice_number": "NdC90426",
+   "invoice_date": "2026-03-17",
+   "due_date": null,
+   "currency": "ZAR",
+   "subtotal": -3397.84,
+   "tax": -509.68,
+   "total_amount": -3907.52,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": -3397.84
+    }
+   ],
+   "flagged": false
+  },
+  "credit-r-minus-1": {
+   "vendor_name": "Drakensig Packaging (Pty) Ltd",
+   "invoice_number": "CRN-42418",
+   "invoice_date": "2025-03-24",
+   "due_date": null,
+   "currency": "ZAR",
+   "subtotal": -15227.77,
+   "tax": -2284.17,
+   "total_amount": -17511.94,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": -4820.48
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": -7685.76
+    },
+    {
+     "description": "Pallet strapping kit",
+     "amount": -2721.53
+    }
+   ],
+   "flagged": false
+  },
+  "credit-r-minus-2": {
+   "vendor_name": "Highveld Industrial Supply (Pty) Ltd",
+   "invoice_number": "CRN-48277",
+   "invoice_date": "2026-06-21",
+   "due_date": null,
+   "currency": "ZAR",
+   "subtotal": -11227.33,
+   "tax": -1684.1,
+   "total_amount": -12911.43,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": -6519.66
+    },
+    {
+     "description": "Stretch wrap film 500mm x 300m",
+     "amount": -2304.01
+    },
+    {
+     "description": "Safety boots, steel toe, size 9",
+     "amount": -2403.66
+    }
+   ],
+   "flagged": false
+  },
+  "credit-brackets-us": {
+   "vendor_name": "Granite Workshop Supplies Inc",
+   "invoice_number": "CN-2026-0263",
+   "invoice_date": "2025-03-19",
+   "due_date": null,
+   "currency": "USD",
+   "subtotal": -1891.96,
+   "tax": -156.09,
+   "total_amount": -2048.05,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": -1891.96
+    }
+   ],
+   "flagged": false
+  },
+  "credit-brackets-gb": {
+   "vendor_name": "Wolds Packaging Limited",
+   "invoice_number": "CN082351",
+   "invoice_date": "2025-09-28",
+   "due_date": null,
+   "currency": "GBP",
+   "subtotal": -2265.45,
+   "tax": -453.09,
+   "total_amount": -2718.54,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Pallet strapping kit",
+     "amount": -344.4
+    },
+    {
+     "description": "Hydraulic hose 1/2in, per metre",
+     "amount": -1921.05
+    }
+   ],
+   "flagged": false
+  },
+  "credit-unsigned-na": {
+   "vendor_name": "Namib Sands Office Supplies (Pty) Ltd",
+   "invoice_number": "CN032229",
+   "invoice_date": "2026-04-27",
+   "due_date": null,
+   "currency": "NAD",
+   "subtotal": 1809.6,
+   "tax": 271.44,
+   "total_amount": 2081.04,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Air filter element, heavy duty",
+     "amount": 1809.6
+    }
+   ],
+   "flagged": false
+  },
+  "credit-cr-suffix-za": {
+   "vendor_name": "Highveld Office Supplies (Pty) Ltd",
+   "invoice_number": "CN-2026-0974",
+   "invoice_date": "2025-04-24",
+   "due_date": null,
+   "currency": "ZAR",
+   "subtotal": 5081.3,
+   "tax": 762.2,
+   "total_amount": 5843.5,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "LED work lamp 24V",
+     "amount": 1442.0
+    },
+    {
+     "description": "Brake pads, trailer axle set",
+     "amount": 2264.9
+    },
+    {
+     "description": "Nitrile work gloves, size L (pack 12)",
+     "amount": 1374.4
+    }
+   ],
+   "flagged": false
+  },
+  "hard-multiple-invoices-2": {
+   "vendor_name": null,
+   "invoice_number": null,
+   "invoice_date": null,
+   "due_date": null,
+   "currency": null,
+   "subtotal": null,
+   "tax": null,
+   "total_amount": null,
+   "document_type": "invoice",
+   "line_items": [],
+   "flagged": false
+  },
+  "hard-multiple-invoices-3": {
+   "vendor_name": null,
+   "invoice_number": null,
+   "invoice_date": null,
+   "due_date": null,
+   "currency": null,
+   "subtotal": null,
+   "tax": null,
+   "total_amount": null,
+   "document_type": "invoice",
+   "line_items": [],
+   "flagged": false
+  },
+  "hard-statement-na": {
+   "vendor_name": "Brandkop Packaging (Pty) Ltd",
+   "invoice_number": null,
+   "invoice_date": "2026-06-19",
+   "due_date": null,
+   "currency": "NAD",
+   "subtotal": null,
+   "tax": null,
+   "total_amount": 17532.77,
+   "document_type": "invoice",
+   "line_items": [],
+   "flagged": false
+  },
+  "hard-statement-za": {
+   "vendor_name": "Vaalrand Tyre & Parts CC",
+   "invoice_number": null,
+   "invoice_date": "2025-04-23",
+   "due_date": "2025-05-23",
+   "currency": "ZAR",
+   "subtotal": null,
+   "tax": null,
+   "total_amount": 24861.13,
+   "document_type": "invoice",
+   "line_items": [
+    {
+     "description": "Invoice",
+     "amount": 4268.78
+    },
+    {
+     "description": "Invoice",
+     "amount": 11275.87
+    },
+    {
+     "description": "Invoice",
+     "amount": 6810.75
+    },
+    {
+     "description": "Payment received - thank you",
+     "amount": -3776.31
+    },
+    {
+     "description": "Invoice",
+     "amount": 6282.04
+    }
+   ],
+   "flagged": false
+  }
+ }
+}

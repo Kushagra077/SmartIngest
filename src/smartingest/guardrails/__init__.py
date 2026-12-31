@@ -6,11 +6,13 @@ Documents are *untrusted input* fed to an LLM, so this package provides:
 * :mod:`pii`         — detect and redact personally identifiable information
 * :mod:`input_validation` — validate uploaded files (size, type)
 * :mod:`grounding`   — verify extracted values actually appear in the source
+* :mod:`document_facts` — facts in the text that the extraction is checked against
 
 Each detector returns :class:`~smartingest.models.SecurityFinding` objects so
 findings flow through the graph and influence the final routing decision.
 """
 
+from smartingest.guardrails.document_facts import read_document_facts
 from smartingest.guardrails.grounding import check_grounding
 from smartingest.guardrails.injection import scan_for_injection
 from smartingest.guardrails.input_validation import (
@@ -34,6 +36,7 @@ __all__ = [
     "validate_upload",
     "FileValidationError",
     "check_grounding",
+    "read_document_facts",
     "read_text_source",
     "is_scannable",
 ]

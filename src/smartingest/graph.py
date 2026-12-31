@@ -18,6 +18,7 @@ from smartingest.agents.extractor import extractor_node
 from smartingest.agents.guardrails import guardrail_node
 from smartingest.agents.router import router_node
 from smartingest.agents.validator import needs_retry, validator_node
+from smartingest.config import get_settings
 from smartingest.logging_config import get_logger
 from smartingest.models import (
     DocumentType,
@@ -26,18 +27,29 @@ from smartingest.models import (
     PipelineResult,
 )
 from smartingest.state import AgentState
-from smartingest.usage import track_usage
+from smartingest.tracing import block_tracing_if_local
+from smartingest.usage import timed_step, track_usage
 
 logger = get_logger(__name__)
+
+
+def _timed(step: str, node):
+    """Wrap a node so its time is recorded under ``step``."""
+
+    def run(state: AgentState) -> AgentState:
+        with timed_step(step):
+            return node(state)
+
+    return run
 
 
 def build_graph():
     """Construct and compile the document-processing state graph."""
     builder = StateGraph(AgentState)
 
-    builder.add_node("guardrails", guardrail_node)
-    builder.add_node("classifier", classifier_node)
-    builder.add_node("extractor", extractor_node)
+    builder.add_node("guardrails", _timed("scan", guardrail_node))
+    builder.add_node("classifier", _timed("classify", classifier_node))
+    builder.add_node("extractor", _timed("extract", extractor_node))
     builder.add_node("validator", validator_node)
     builder.add_node("router", router_node)
 
@@ -82,6 +94,7 @@ def run_pipeline(job_id: str, file_path: str, mime_type: str) -> PipelineResult:
     Returns:
         A fully-populated :class:`PipelineResult`.
     """
+    block_tracing_if_local(get_settings())
     graph = get_graph()
     initial: AgentState = {
         "job_id": job_id,
@@ -117,6 +130,7 @@ def _state_to_result(job_id: str, state: AgentState) -> PipelineResult:
         fields=state.get("fields", ExtractedFields()),
         validation_issues=state.get("validation_issues", []),
         security_findings=state.get("security_findings", []),
+        document_facts=state.get("document_facts", {}),
         route=state.get("route"),
         route_reason=state.get("route_reason", ""),
         retries=max(state.get("attempts", 0) - 1, 0),

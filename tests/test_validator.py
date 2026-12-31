@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import pytest
+
+from smartingest.agents.router import route_decision
 from smartingest.agents.validator import needs_retry, validator_node
-from smartingest.models import DocumentType, ExtractedFields, LineItem
+from smartingest.models import DocumentType, ExtractedFields, LineItem, RouteDecision
 
 
 def _invoice_state(**fields):
@@ -35,6 +38,25 @@ def test_missing_required_field_flagged(rules, settings):
     assert "invoice_date" in fields_flagged
 
 
+@pytest.mark.parametrize(
+    "missing", ["vendor_name", "invoice_number", "total_amount", "invoice_date"]
+)
+def test_missing_invoice_field_goes_to_a_person_not_to_reject(rules, settings, missing):
+    fields = {
+        "vendor_name": "Acme Corp",
+        "invoice_number": "INV-1",
+        "invoice_date": "2026-01-15",
+        "total_amount": 100.0,
+        "currency": "USD",
+    }
+    del fields[missing]
+    state = _invoice_state(**fields)
+    state.update(validator_node(state, rules=rules, settings=settings))
+    decision, reason = route_decision(state, rules, settings)
+    assert decision == RouteDecision.FLAG_FOR_REVIEW
+    assert missing in reason
+
+
 def test_zero_total_is_not_treated_as_missing(rules, settings):
     """A legitimate 0.00 total must not be flagged as a missing required field."""
     state = _invoice_state(
@@ -59,8 +81,12 @@ def test_total_mismatch_flagged(rules, settings):
         total_amount=999.0,
         line_items=[LineItem(description="x", amount=100.0)],
     )
-    out = validator_node(state, rules=rules, settings=settings)
-    assert any(i.field == "grand_total" for i in out["validation_issues"])
+    state["fields"].currency = "USD"
+    state.update(validator_node(state, rules=rules, settings=settings))
+    assert any(i.field == "grand_total" for i in state["validation_issues"])
+    decision, reason = route_decision(state, rules, settings)
+    assert decision == RouteDecision.FLAG_FOR_REVIEW
+    assert "does not reconcile" in reason
 
 
 def test_non_whitelisted_vendor_is_warning(rules, settings):
@@ -74,6 +100,20 @@ def test_non_whitelisted_vendor_is_warning(rules, settings):
     out = validator_node(state, rules=rules, settings=settings)
     vendor_issues = [i for i in out["validation_issues"] if i.field == "vendor_name"]
     assert vendor_issues and vendor_issues[0].severity == "warning"
+
+
+@pytest.mark.parametrize(
+    "name,known",
+    [
+        ("Acme Corp", True),
+        ("ACME  Corp.", True),
+        ("Acme Corp Scam Ltd", False),
+        ("Not Acme Corp", False),
+        ("Acme", False),
+    ],
+)
+def test_vendor_must_match_the_whole_name(rules, name, known):
+    assert rules.is_vendor_whitelisted(name) is known
 
 
 def test_invalid_date_flagged(rules, settings):
@@ -196,3 +236,15 @@ def test_no_retry_after_extraction_error(settings):
 def test_no_retry_when_confident(settings):
     state = {"extraction_confidence": 0.95, "attempts": 0}
     assert needs_retry(state, settings) == "router"
+
+
+@pytest.mark.parametrize(
+    "discount,subtotal,flagged",
+    [(200.0, 1000.0, False), (-300.0, 1000.0, True), (38500.0, 44000.0, True), (30.0, None, True)],
+)
+def test_a_large_discount_goes_to_a_person(rules, settings, discount, subtotal, flagged):
+    # Without a subtotal the line items stand in for it.
+    lines = [LineItem(description="x", amount=100.0)] if subtotal is None else []
+    state = _invoice_state(discount=discount, subtotal=subtotal, line_items=lines)
+    issues = validator_node(state, rules=rules, settings=settings)["validation_issues"]
+    assert any(i.field == "discount" and i.severity == "warning" for i in issues) is flagged

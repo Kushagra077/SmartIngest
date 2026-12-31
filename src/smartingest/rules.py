@@ -7,6 +7,7 @@ touching code.
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,11 @@ import yaml
 from smartingest.logging_config import get_logger
 
 logger = get_logger(__name__)
+
+
+def _normalize_name(name: str) -> str:
+    """Drop what doesn't tell two company names apart: case, punctuation, spacing."""
+    return " ".join(re.sub(r"[^\w]+", " ", name.casefold()).split())
 
 
 class Rules:
@@ -47,14 +53,25 @@ class Rules:
         return self._data.get("document_types", {}).get(document_type, {})
 
     def required_fields(self, document_type: str) -> list[str]:
+        """Fields whose absence rejects the document."""
         return self.doc_type_rules(document_type).get("required_fields", [])
 
+    def review_fields(self, document_type: str) -> list[str]:
+        """Fields whose absence sends the document to a person."""
+        return self.doc_type_rules(document_type).get("review_fields", [])
+
+    def max_invoice_amount(self, currency: str | None) -> float | None:
+        """Largest total to approve in ``currency``; None if it has no limit."""
+        limits = self.thresholds.get("invoice_auto_approve_max_amount") or {}
+        value = limits.get((currency or "").strip().upper())
+        return float(value) if value is not None else None
+
     def is_vendor_whitelisted(self, vendor: str | None) -> bool:
-        """Case-insensitive substring match against the vendor whitelist."""
+        """Whether the whole name is on the whitelist, not just a part of it."""
         if not vendor:
             return False
-        vendor_lc = vendor.lower()
-        return any(allowed.lower() in vendor_lc for allowed in self.vendor_whitelist)
+        name = _normalize_name(vendor)
+        return any(_normalize_name(allowed) == name for allowed in self.vendor_whitelist)
 
 
 def load_rules(path: str | Path) -> Rules:

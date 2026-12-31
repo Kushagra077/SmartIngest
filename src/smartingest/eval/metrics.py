@@ -94,6 +94,7 @@ class EvalReport:
             "field_precision": round(self.field_score.precision, 3),
             "field_recall": round(self.field_score.recall, 3),
             "field_f1": round(self.field_score.f1, 3),
+            "decisions": decision_metrics(self.per_example) if self.routing_total else None,
             "usage": self.usage_summary(),
             "accuracy_by_field": _ratios(self.by_field),
             "accuracy_by_group": _ratios(self.by_group),
@@ -120,6 +121,41 @@ class EvalReport:
             else seconds[0],
             "calls_by_model": dict(models),
         }
+
+
+# A mistake in one of these is money paid wrongly if the invoice is approved.
+_PAYMENT_FIELDS = frozenset(
+    {"vendor_name", "invoice_date", "due_date", "currency", "subtotal", "tax_amount", "total_amount"}
+)
+
+
+def _share(part: int, whole: int) -> str | None:
+    return f"{part}/{whole} ({part / whole:.0%})" if whole else None
+
+
+def decision_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """How safe the approve decisions were, from ``per_example`` rows.
+
+    A *wrong* invoice has a mistake in an amount, currency, vendor or date. A
+    failed document counts as sent to a person.
+    """
+    read = [r for r in rows if not r["error"]]
+    approved = [r for r in read if r["predicted_route"] == "auto_approve"]
+    wrong = [r for r in read if _PAYMENT_FIELDS & r["wrong_fields"].keys()]
+    wrong_approved = [r["name"] for r in wrong if r in approved]
+    approvable = [
+        r for r in read if r["expected_route"] == "auto_approve" and not r["wrong_fields"]
+    ]
+    return {
+        "straight_through": _share(len(approved), len(rows)),
+        "wrong_approvals": wrong_approved,
+        # Approved although the labels call for a person, whatever was read.
+        "approved_against_labels": [
+            r["name"] for r in approved if r["expected_route"] != "auto_approve"
+        ],
+        "catch_rate": _share(len(wrong) - len(wrong_approved), len(wrong)),
+        "needless_reviews": _share(sum(r not in approved for r in approvable), len(approvable)),
+    }
 
 
 def _ratios(counts: dict[str, list[int]]) -> dict[str, str]:
@@ -173,7 +209,13 @@ def evaluate_all(
         if result.error is not None:
             # An outage is not a reading mistake: report it, don't score it.
             report.errors += 1
-            report.per_example.append({"name": example.name, "error": result.error})
+            report.per_example.append(
+                {
+                    "name": example.name,
+                    "expected_route": example.expected_route,
+                    "error": result.error,
+                }
+            )
             continue
 
         cls_ok = classification_accuracy(example, result)
@@ -208,6 +250,7 @@ def evaluate_all(
                 "name": example.name,
                 "classification_ok": cls_ok,
                 "routing_ok": route_ok,
+                "expected_route": example.expected_route,
                 "field_f1": round(fs.f1, 3),
                 "predicted_type": result.document_type.value,
                 "predicted_route": result.route.value if result.route else None,
@@ -215,6 +258,13 @@ def evaluate_all(
                 "wrong_fields": wrong,
                 "retries": result.retries,
                 "extraction_confidence": result.extraction_confidence,
+                # With the two above, everything routing reads (see eval/replay.py).
+                "route_reason": result.route_reason,
+                "classification_confidence": result.classification_confidence,
+                "security_findings": [f.model_dump(mode="json") for f in result.security_findings],
+                "fields": result.fields.model_dump(mode="json"),
+                "document_facts": result.document_facts,
+                "usage": result.usage.model_dump(mode="json"),
             }
         )
     return report

@@ -17,6 +17,7 @@ from smartingest.config import Settings, get_settings
 from smartingest.guardrails import (
     detect_pii,
     is_scannable,
+    read_document_facts,
     read_text_source,
     scan_for_injection,
 )
@@ -53,7 +54,8 @@ def guardrail_node(
     """Scan the input document for injection and PII before processing.
 
     Returns:
-        A partial state update with ``security_findings``.
+        A partial state update with ``security_findings`` and, when there is
+        text, ``document_facts``.
     """
     settings = settings or get_settings()
     job_id = state.get("job_id", "?")
@@ -76,4 +78,4 @@ def guardrail_node(
 
     if findings:
         logger.info("[%s] Guardrail scan raised %d finding(s).", job_id, len(findings))
-    return {"security_findings": findings}
+    return {"security_findings": findings, "document_facts": read_document_facts(text)}

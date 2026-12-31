@@ -61,22 +61,44 @@ def track_usage() -> Iterator[Usage]:
         _current.reset(token)
 
 
-def record_call(model: str, response: object) -> None:
-    """Add one successful model call to the open tracker, if there is one."""
+@contextmanager
+def timed_step(name: str) -> Iterator[None]:
+    """Add the block's time, without pacing, to the open tracker under ``name``."""
     usage = _current.get()
     if usage is None:
+        yield
         return
+    paced_before = usage.paced_seconds
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        seconds = time.perf_counter() - started - (usage.paced_seconds - paced_before)
+        usage.step_seconds[name] = round(usage.step_seconds.get(name, 0.0) + seconds, 2)
+
+
+def record_call(model: str, response: object) -> None:
+    """Add one successful Gemini call to the open tracker, if there is one."""
     meta = getattr(response, "usage_metadata", None)
     tokens_in = getattr(meta, "prompt_token_count", None) or 0
     # Thinking tokens are billed as output.
     tokens_out = (getattr(meta, "candidates_token_count", None) or 0) + (
         getattr(meta, "thoughts_token_count", None) or 0
     )
+    record_tokens(model, tokens_in, tokens_out, PRICES.get(model))
+
+
+def record_tokens(
+    model: str, tokens_in: int, tokens_out: int, price: tuple[float, float] | None
+) -> None:
+    """Add one call's tokens; ``price`` is USD per 1M (input, output) tokens."""
+    usage = _current.get()
+    if usage is None:
+        return
     usage.calls += 1
     usage.input_tokens += tokens_in
     usage.output_tokens += tokens_out
     usage.models[model] = usage.models.get(model, 0) + 1
-    price = PRICES.get(model)
     if price is None:
         usage.cost_usd = None  # a total that leaves out a call would mislead
     elif usage.cost_usd is not None:

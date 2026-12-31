@@ -86,7 +86,7 @@ _INVOICE_SCHEMA = {
     "invoice_date": "YYYY-MM-DD",
     "due_date": "YYYY-MM-DD",
     "po_number": "string",
-    "currency": "string (ISO code, e.g. INR/USD)",
+    "currency": "string (ISO code, e.g. INR/USD) of grand_total",
     "vendor_address": "string",
     "vendor_tax_id": "string (GSTIN/VAT/EIN)",
     "vendor_bank_details": "string (account/IBAN/IFSC)",
@@ -109,7 +109,11 @@ _INVOICE_SCHEMA = {
     "igst": "number (Indian GST only)",
     "discount": "number",
     "shipping": "number",
-    "grand_total": "number",
+    "grand_total": (
+        "number: the invoice total including tax, before any withholding tax is taken off. "
+        "If an amount payable is also stated in a second currency, give that one, with its "
+        "currency, subtotal and tax"
+    ),
     "payment_terms": "string",
     "payment_method": "string",
 }
@@ -558,6 +562,15 @@ def get_llm_client(settings: Settings) -> LLMClient:
     if settings.use_mock_llm:
         logger.info("Using MockLLMClient (no Gemini calls will be made).")
         return MockLLMClient()
+    if settings.smartingest_llm_backend == "local":
+        from smartingest.local_llm import LocalClient  # it imports from this module
+
+        logger.info("Using the local model %s at %s.", settings.local_llm_model, settings.local_llm_url)
+        return LocalClient(
+            settings.local_llm_url,
+            settings.local_llm_model,
+            settings.local_llm_timeout_seconds,
+        )
     chain = settings.gemini_model_chain
     logger.info("Using GeminiClient with model chain: %s", " -> ".join(chain))
     return GeminiClient(
