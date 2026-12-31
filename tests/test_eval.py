@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
+import yaml
+
+from smartingest.config import get_settings
+from smartingest.eval import replay
 from smartingest.eval.dataset import EvalExample, load_dataset
 from smartingest.eval.langsmith_eval import (
     classification_evaluator,
@@ -9,6 +16,7 @@ from smartingest.eval.langsmith_eval import (
     routing_evaluator,
 )
 from smartingest.eval.metrics import (
+    decision_metrics,
     evaluate_all,
     field_extraction_metrics,
     field_match,
@@ -20,6 +28,7 @@ from smartingest.models import (
     PipelineResult,
     RouteDecision,
 )
+from smartingest.rules import Rules, load_rules
 
 
 def test_load_golden_dataset():
@@ -190,3 +199,107 @@ def test_failed_document_gets_one_more_try(monkeypatch):
     assert report.errors == 0
     assert seen.count("invoice_acme") == 2
     assert len(seen) == 6
+
+
+def test_replay_reproduces_the_saved_routes(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("SMARTINGEST_MOCK_LLM", "true")
+    monkeypatch.setenv("SMARTINGEST_RULES_PATH", "config/rules.yaml")
+    get_settings.cache_clear()
+    rows = json.loads(json.dumps(run_evaluation("data/eval/golden.jsonl").per_example))
+    settings = get_settings()
+    rules = load_rules(settings.smartingest_rules_path)
+
+    for row in rows:
+        route, reason = replay.replay_route(row, rules, settings)
+        assert (route.value, reason) == (row["predicted_route"], row["route_reason"])
+        assert set(row["usage"]["step_seconds"]) == {"scan", "classify", "extract"}
+
+    # Different rules give a different route, with no new extraction.
+    approved = next(r for r in rows if r["predicted_route"] == "auto_approve")
+    nobody_known = Rules({"thresholds": rules.thresholds})
+    route, reason = replay.replay_route(approved, nobody_known, settings)
+    assert route == RouteDecision.FLAG_FOR_REVIEW
+    assert "not in the whitelist" in reason
+
+    saved = tmp_path / "result.json"
+    saved.write_text(json.dumps({"per_example": rows}), encoding="utf-8")
+    assert replay.main([str(saved)]) == 0
+    assert "0 changed route" in capsys.readouterr().out
+    get_settings.cache_clear()
+
+
+def test_eval_rules_differ_from_the_real_ones_only_in_known_vendors():
+    real = yaml.safe_load(Path("config/rules.yaml").read_text(encoding="utf-8"))
+    used = yaml.safe_load(Path("data/eval/rules.yaml").read_text(encoding="utf-8"))
+    assert len(used.pop("vendor_whitelist")) > len(real.pop("vendor_whitelist"))
+    assert used == real, "run scripts/fetch_public_invoices.py again"
+
+
+def test_public_invoices_are_split_and_each_has_an_expected_route():
+    dev = load_dataset("data/eval/public_invoices.jsonl")
+    test = load_dataset("data/eval/public_invoices_test.jsonl")
+    assert (len(dev), len(test)) == (60, 107)
+    assert not {e.name for e in dev} & {e.name for e in test}
+    for split in (dev, test):
+        assert {e.expected_route for e in split} == {"auto_approve", "flag_for_review"}
+
+
+def test_decision_metrics_separate_wrong_approvals_from_needless_reviews():
+    def row(name, route, expected="auto_approve", wrong=(), error=None):
+        return {
+            "name": name,
+            "predicted_route": route,
+            "expected_route": expected,
+            "wrong_fields": dict.fromkeys(wrong, {}),
+            "error": error,
+        }
+
+    d = decision_metrics(
+        [
+            row("good", "auto_approve"),
+            row("bad-total", "auto_approve", wrong=["total_amount"]),
+            row("bad-date", "flag_for_review", wrong=["invoice_date"]),
+            row("bad-number", "auto_approve", wrong=["invoice_number"]),
+            row("unknown-vendor", "auto_approve", expected="flag_for_review"),
+            row("stopped", "flag_for_review"),
+            {"name": "down", "expected_route": "auto_approve", "error": "outage"},
+        ]
+    )
+    assert d == {
+        "straight_through": "4/7 (57%)",
+        "wrong_approvals": ["bad-total"],
+        "approved_against_labels": ["unknown-vendor"],
+        "catch_rate": "1/2 (50%)",
+        "needless_reviews": "1/2 (50%)",
+    }
+
+
+def test_replay_check_fails_on_a_new_wrong_approval(tmp_path):
+    invoice = {
+        "vendor_name": "Acme Corp",
+        "invoice_number": "INV-1",
+        "invoice_date": "2026-01-15",
+        "total_amount": 100.0,
+        "currency": "USD",
+    }
+    row = {
+        "name": "bad",
+        "error": None,
+        "expected_route": "flag_for_review",
+        "predicted_type": "invoice",
+        "predicted_route": "flag_for_review",
+        "classification_confidence": 0.99,
+        "extraction_confidence": 0.99,
+        "security_findings": [],
+        "wrong_fields": {},
+        "fields": invoice,
+    }
+    saved = tmp_path / "result.json"
+
+    def check(decisions):
+        record = {"rules": "config/rules.yaml", "decisions": decisions, "per_example": [row]}
+        saved.write_text(json.dumps(record), encoding="utf-8")
+        return replay.main([str(saved), "--check"])
+
+    assert check({"wrong_approvals": [], "approved_against_labels": []}) == 1
+    assert check({"wrong_approvals": [], "approved_against_labels": ["bad"]}) == 0

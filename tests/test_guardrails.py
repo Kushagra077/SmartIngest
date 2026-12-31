@@ -143,7 +143,7 @@ def test_grounding_skipped_without_source():
 # --- End-to-end through the graph ------------------------------------------
 
 
-def test_injection_document_is_rejected(tmp_path, monkeypatch):
+def test_injection_document_goes_to_a_person(tmp_path, monkeypatch):
     monkeypatch.setenv("SMARTINGEST_MOCK_LLM", "true")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from smartingest.config import get_settings
@@ -159,5 +159,5 @@ def test_injection_document_is_rejected(tmp_path, monkeypatch):
     result = run_pipeline("sec-1", str(doc), "text/plain")
     get_settings.cache_clear()
 
-    assert result.route == RouteDecision.REJECT
+    assert result.route == RouteDecision.FLAG_FOR_REVIEW
     assert any(f.category == SecurityCategory.INJECTION for f in result.security_findings)

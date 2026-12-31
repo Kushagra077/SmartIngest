@@ -38,10 +38,12 @@ def route_decision(
       1. Upstream error (e.g. API outage)   -> FLAG_FOR_REVIEW
       2. Mock mode and an unreadable file   -> FLAG_FOR_REVIEW
       3. Unknown type                       -> REJECT
-      4. Prompt-injection (security error)  -> REJECT
+      4. Other security errors              -> REJECT
       5. Any error-severity validation issue -> REJECT
-      6. Security warnings (grounding or a skipped scan; not PII),
-         amount over the cap, warnings, or
+      6. Suspected prompt injection, security warnings (grounding or a
+         skipped scan; not PII),
+         amount over the cap for its currency or a currency with no cap,
+         warnings, or
          borderline confidence              -> FLAG_FOR_REVIEW
       7. Otherwise                          -> AUTO_APPROVE
     """
@@ -49,7 +51,10 @@ def route_decision(
     errors = [i for i in issues if i.severity == "error"]
     warnings = [i for i in issues if i.severity == "warning"]
     security = state.get("security_findings", [])
-    security_errors = [s for s in security if s.severity == "error"]
+    injection = [s for s in security if s.category == SecurityCategory.INJECTION]
+    security_errors = [
+        s for s in security if s.severity == "error" and s.category != SecurityCategory.INJECTION
+    ]
     # PII is informational (it drives redaction, not routing); other security
     # warnings (grounding, or a skipped scan) do warrant human review.
     security_warnings = [
@@ -76,12 +81,6 @@ def route_decision(
     if doc_type == DocumentType.UNKNOWN:
         return RouteDecision.REJECT, "Document type could not be determined."
 
-    # Prompt injection is never auto-approved or quietly flagged — reject it.
-    injection = [s for s in security_errors if s.category == SecurityCategory.INJECTION]
-    if injection:
-        summary = "; ".join(s.message for s in injection)
-        return RouteDecision.REJECT, f"Security: {summary}"
-
     if security_errors:
         summary = "; ".join(s.message for s in security_errors)
         return RouteDecision.REJECT, f"Security errors: {summary}"
@@ -90,22 +89,28 @@ def route_decision(
         summary = "; ".join(f"{i.field}: {i.message}" for i in errors)
         return RouteDecision.REJECT, f"Validation errors: {summary}"
 
-    if security_warnings:
-        summary = "; ".join(s.message for s in security_warnings)
+    # A pattern match can be a harmless sentence, so a person decides. It is never
+    # auto-approved.
+    if held := injection + security_warnings:
+        summary = "; ".join(s.message for s in held)
         return RouteDecision.FLAG_FOR_REVIEW, f"Security review required: {summary}"
 
-    # Large invoices always need a human, even when otherwise clean.
-    max_amount = settings_max_amount(rules)
-    if (
-        doc_type == DocumentType.INVOICE
-        and fields.total_amount is not None
-        and max_amount is not None
-        and fields.total_amount > max_amount
-    ):
-        return (
-            RouteDecision.FLAG_FOR_REVIEW,
-            f"Invoice total {fields.total_amount} exceeds auto-approve cap {max_amount}.",
-        )
+    # Large invoices always need a human, even when otherwise clean. So does a
+    # currency with no cap, where "large" can't be judged.
+    if doc_type == DocumentType.INVOICE and fields.total_amount is not None:
+        max_amount = rules.max_invoice_amount(fields.currency)
+        currency = fields.currency or "unknown"
+        if max_amount is None:
+            return (
+                RouteDecision.FLAG_FOR_REVIEW,
+                f"No auto-approve cap for currency {currency}.",
+            )
+        if fields.total_amount > max_amount:
+            return (
+                RouteDecision.FLAG_FOR_REVIEW,
+                f"Invoice total {fields.total_amount} {currency} exceeds "
+                f"auto-approve cap {max_amount}.",
+            )
 
     if warnings:
         summary = "; ".join(f"{i.field}: {i.message}" for i in warnings)
@@ -125,12 +130,6 @@ def route_decision(
         )
 
     return RouteDecision.AUTO_APPROVE, "All checks passed."
-
-
-def settings_max_amount(rules: Rules) -> float | None:
-    """Pull the invoice auto-approve cap from the thresholds block."""
-    value = rules.thresholds.get("invoice_auto_approve_max_amount")
-    return float(value) if value is not None else None
 
 
 def router_node(

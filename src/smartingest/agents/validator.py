@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
+from typing import Any
 
 from smartingest.config import Settings, get_settings
 from smartingest.guardrails import (
@@ -54,14 +55,18 @@ def _is_empty(value: object) -> bool:
 
 
 def _check_required_fields(
-    fields: ExtractedFields, required: list[str]
+    fields: ExtractedFields, required: list[str], severity: str = "error"
 ) -> list[ValidationIssue]:
     """Flag any required field that is missing or empty."""
     issues: list[ValidationIssue] = []
     for name in required:
         if _is_empty(getattr(fields, name, None)):
             issues.append(
-                ValidationIssue(field=name, message=f"Required field '{name}' is missing.")
+                ValidationIssue(
+                    field=name,
+                    message=f"Required field '{name}' is missing.",
+                    severity=severity,
+                )
             )
     return issues
 
@@ -99,7 +104,27 @@ def _check_invoice(fields: ExtractedFields, rules: Rules) -> list[ValidationIssu
                         f"Grand total {total} does not reconcile with components "
                         f"(candidates {sorted(set(candidates))}, tolerance {tolerance})."
                     ),
+                    severity="warning",  # a person can see which number is wrong
                 )
+            )
+
+    # A tax is stated but not the amount before tax. Without a tax, lines that add
+    # up to the total need no subtotal.
+    if fields.line_items and total is not None and fields.subtotal is None and fields.tax_amount:
+        issues.append(_warning("subtotal", "Tax is charged but no subtotal was read."))
+
+    if total is not None and total < 0:
+        issues.append(_warning("total_amount", f"Total {total} is negative, as on a credit note."))
+
+    # A large discount is an easy way to shrink or disguise what is owed.
+    max_share = rules.doc_type_rules("invoice").get("max_discount_share")
+    if max_share is not None and fields.discount:
+        discount = abs(fields.discount)
+        before = fields.subtotal or sum(item.effective_total for item in fields.line_items)
+        before = before or (total or 0.0) + discount
+        if discount > before * max_share:
+            issues.append(
+                _warning("discount", f"Discount {discount} is more than {max_share:.0%} of {before}.")
             )
 
     # due_date must not precede invoice_date.
@@ -224,6 +249,118 @@ def _check_dates(fields: ExtractedFields) -> list[ValidationIssue]:
     return issues
 
 
+# Currencies whose countries write the day before the month.
+_DAY_FIRST_CURRENCIES = frozenset({"EUR", "GBP", "INR", "NAD", "ZAR", "ZMW"})
+
+
+def _warning(field: str, message: str) -> ValidationIssue:
+    return ValidationIssue(field=field, message=message, severity="warning")
+
+
+def _check_date_order(fields: ExtractedFields, numeric_dates: list[list[int]]) -> list[ValidationIssue]:
+    """Catch day and month swapped in a date such as 12/06/2025."""
+    ambiguous = [(a, b, y) for a, b, y in numeric_dates if a <= 12 and b <= 12 and a != b]
+    if not ambiguous:
+        return []
+    # Another date on the page can prove the order; if none does, the currency may.
+    day_first = any(a > 12 >= b for a, b, _ in numeric_dates)
+    month_first = any(b > 12 >= a for a, b, _ in numeric_dates)
+    if not day_first and not month_first:
+        day_first = (fields.currency or "").upper() in _DAY_FIRST_CURRENCIES
+    if day_first == month_first:
+        return [_warning("invoice_date", "A date on the document can be read two ways.")]
+
+    right = {date(y, b, a) if day_first else date(y, a, b) for a, b, y in ambiguous}
+    swapped = {date(y, a, b) if day_first else date(y, b, a) for a, b, y in ambiguous}
+    return [
+        _warning(name, f"{name} {value} has day and month the other way round from the document.")
+        for name in ("invoice_date", "due_date")
+        if (value := getattr(fields, name)) and _parse_iso(value) in swapped - right
+    ]
+
+
+def _check_tax_rate(fields: ExtractedFields, rates: list[float], tolerance: float) -> list[ValidationIssue]:
+    """Compare the tax charged with the one rate printed on the document."""
+    # With several rates there is no single right amount.
+    if len(rates) != 1 or fields.tax_amount is None:
+        return []
+    rate = rates[0] / 100
+    # Only the lines marked with this rate are taxed when others are zero-rated.
+    at_rate = sum(i.effective_total for i in fields.line_items if i.tax_rate == rates[0])
+    bases = [sum(item.effective_total for item in fields.line_items), fields.subtotal or 0.0]
+    extras = (fields.shipping or 0.0, -(fields.discount or 0.0))
+    bases += [base + extra for base in bases for extra in (*extras, sum(extras))]
+    expected = [base * rate for base in [*bases, at_rate] if base]
+    if (total := fields.effective_total) is not None:
+        expected.append(total * rate / (1 + rate))  # tax already inside the total
+    allowed = max(tolerance, abs(fields.tax_amount) * 0.002)  # rounding line by line
+    if not expected or any(abs(value - fields.tax_amount) <= allowed for value in expected):
+        return []
+    return [_warning("tax_amount", f"Tax {fields.tax_amount} is not {rates[0]}% of the amounts.")]
+
+
+def _check_amounts_written(fields: ExtractedFields, numbers: list[float]) -> list[ValidationIssue]:
+    """Catch an amount that was misread or worked out instead of copied."""
+    amounts = {
+        "subtotal": fields.subtotal,
+        "tax_amount": fields.tax_amount,
+        "shipping": fields.shipping,
+        "discount": fields.discount,
+        "total_amount": fields.effective_total,
+    }
+    return [
+        _warning(name, f"{name} {value} is not written on the document.")
+        for name, value in amounts.items()
+        # A zero is often implied rather than written.
+        if value and not any(abs(abs(value) - number) < 0.005 for number in numbers)
+    ]
+
+
+def _check_against_text(
+    fields: ExtractedFields, facts: dict[str, Any], rules: Rules
+) -> list[ValidationIssue]:
+    """Compare the extraction with what the document's own text says."""
+    issues: list[ValidationIssue] = []
+    if len(currencies := facts.get("currencies", [])) > 1:
+        issues.append(
+            _warning("currency", f"More than one currency on the document: {', '.join(currencies)}.")
+        )
+    if facts.get("withholding"):
+        issues.append(
+            _warning("total_amount", "Withholding tax is mentioned; check which amount is payable.")
+        )
+    if facts.get("credit_note"):
+        issues.append(
+            _warning("total_amount", "The document mentions a credit note; it may not be payable.")
+        )
+    tolerance = rules.doc_type_rules("invoice").get("total_tolerance", 0.01)
+    issues += _check_tax_rate(fields, facts.get("tax_rates", []), tolerance)
+    issues += _check_date_order(fields, facts.get("numeric_dates", []))
+    if (numbers := facts.get("numbers")) is not None:
+        issues += _check_amounts_written(fields, numbers)
+    return issues
+
+
+def validate_fields(
+    fields: ExtractedFields,
+    doc_type: DocumentType,
+    rules: Rules,
+    facts: dict[str, Any] | None = None,
+) -> list[ValidationIssue]:
+    """Apply the business rules for ``doc_type``. Needs no model and no file."""
+    issues = _check_required_fields(fields, rules.required_fields(doc_type.value))
+    issues += _check_required_fields(fields, rules.review_fields(doc_type.value), "warning")
+    issues += _check_dates(fields)
+    if doc_type == DocumentType.INVOICE:
+        issues += _check_invoice(fields, rules)
+        issues += _check_against_text(fields, facts or {}, rules)
+    elif doc_type == DocumentType.CONTRACT:
+        issues += _check_contract(fields)
+    elif doc_type == DocumentType.ID_DOCUMENT:
+        issues += _check_id_document(fields, rules)
+    return issues
+
+
 def validator_node(
     state: AgentState,
     rules: Rules | None = None,
@@ -246,14 +383,7 @@ def validator_node(
     doc_type = state.get("document_type", DocumentType.UNKNOWN)
     fields = state.get("fields", ExtractedFields())
 
-    issues = _check_required_fields(fields, rules.required_fields(doc_type.value))
-    issues += _check_dates(fields)
-    if doc_type == DocumentType.INVOICE:
-        issues += _check_invoice(fields, rules)
-    elif doc_type == DocumentType.CONTRACT:
-        issues += _check_contract(fields)
-    elif doc_type == DocumentType.ID_DOCUMENT:
-        issues += _check_id_document(fields, rules)
+    issues = validate_fields(fields, doc_type, rules, state.get("document_facts"))
 
     errors = [i for i in issues if i.severity == "error"]
     logger.info(

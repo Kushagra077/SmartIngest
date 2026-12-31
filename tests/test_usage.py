@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from smartingest.config import Settings
-from smartingest.usage import PRICES, Pacer, record_call, track_usage
+from smartingest.usage import PRICES, Pacer, record_call, timed_step, track_usage
 
 
 def _reply(tokens_in, tokens_out, thoughts=None):
@@ -70,3 +70,14 @@ def test_pacer_spaces_calls_and_the_wait_is_not_counted_as_latency():
     assert elapsed >= 0.2
     assert usage.paced_seconds == pytest.approx(0.2, abs=0.05)
     assert usage.seconds < 0.1
+
+
+def test_step_times_add_up_over_retries_and_leave_out_pacing():
+    pacer = Pacer(per_minute=600)  # one every 0.1 s
+    with track_usage() as usage:
+        for _ in range(2):
+            with timed_step("extract"):
+                pacer.wait()
+                time.sleep(0.02)
+    assert usage.paced_seconds > 0.05
+    assert usage.step_seconds["extract"] == pytest.approx(0.04, abs=0.03)

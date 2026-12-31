@@ -7,7 +7,7 @@ keys each node may read or write.
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import Any, TypedDict
 
 from smartingest.models import (
     DocumentType,
@@ -43,6 +43,9 @@ class AgentState(TypedDict, total=False):
 
     # --- Guardrail outputs (entry scan + grounding check) ---
     security_findings: list[SecurityFinding]
+
+    # Read from the document's text, for the Validator to compare with ``fields``.
+    document_facts: dict[str, Any]
 
     # --- Validator outputs ---
     validation_issues: list[ValidationIssue]

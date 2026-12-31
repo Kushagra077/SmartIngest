@@ -8,6 +8,7 @@ startup rather than failing deep inside a request.
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +36,14 @@ class Settings(BaseSettings):
     # Space out calls to the primary model to stay under a per-minute quota, e.g.
     # 15 on the free tier of gemini-3.5-flash-lite; 0 means no pacing.
     gemini_requests_per_minute: int = Field(default=0, ge=0)
+
+    # --- Where the model runs ---
+    # "local" sends documents only to the server below, never to Gemini.
+    smartingest_llm_backend: Literal["gemini", "local"] = "gemini"
+    local_llm_url: str = "http://127.0.0.1:8080"
+    local_llm_model: str = "qwen3-vl-4b"
+    # A small model on a laptop can need minutes for a long document.
+    local_llm_timeout_seconds: float = Field(default=600.0, ge=10.0)
 
     # --- LangSmith ---
     langsmith_tracing: bool = False
@@ -80,12 +89,21 @@ class Settings(BaseSettings):
 
     @property
     def use_mock_llm(self) -> bool:
-        """Whether to use deterministic stub responses instead of Gemini.
+        """Whether to use deterministic stub responses instead of a model.
 
-        Mock mode is forced on when no API key is configured so the pipeline
-        never hard-fails purely for lack of credentials.
+        Mock mode is forced on when Gemini is chosen and no API key is configured,
+        so the pipeline never hard-fails purely for lack of credentials.
         """
-        return self.smartingest_mock_llm or not self.gemini_api_key
+        no_key = self.smartingest_llm_backend == "gemini" and not self.gemini_api_key
+        return self.smartingest_mock_llm or no_key
+
+    @property
+    def model_name(self) -> str:
+        """The model that reads documents, for reports."""
+        if self.use_mock_llm:
+            return "mock"
+        local = self.smartingest_llm_backend == "local"
+        return self.local_llm_model if local else self.gemini_model
 
 
 @lru_cache

@@ -15,11 +15,24 @@ from smartingest.logging_config import get_logger
 logger = get_logger(__name__)
 
 
+def block_tracing_if_local(settings: Settings) -> bool:
+    """With a local model, turn tracing off: traces would carry documents away."""
+    if settings.smartingest_llm_backend != "local":
+        return False
+    os.environ["LANGSMITH_TRACING"] = "false"
+    os.environ["LANGCHAIN_TRACING_V2"] = "false"
+    return True
+
+
 def configure_tracing(settings: Settings) -> None:
     """Enable LangSmith tracing from settings, if configured.
 
     Sets the environment variables LangChain reads. Safe to call repeatedly.
     """
+    if block_tracing_if_local(settings):
+        logger.info("LangSmith tracing is off: the model is local.")
+        return
+
     if not settings.langsmith_tracing:
         logger.debug("LangSmith tracing disabled.")
         return

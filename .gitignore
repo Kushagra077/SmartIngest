@@ -36,3 +36,12 @@ CLAUDE.md
 
 # Public eval documents: run scripts/fetch_public_invoices.py
 data/eval/public/
+
+# Local planning notes
+EVAL_PLAN.md
+
+# Injection eval documents: run scripts/make_injection_set.py
+data/eval/injection/
+
+# Offline model benchmarks: scripts and OCR text, kept locally
+data/eval/local_runs/

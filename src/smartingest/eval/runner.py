@@ -99,7 +99,8 @@ def main(argv: list[str] | None = None) -> int:
         record = {
             "date": datetime.now(UTC).date().isoformat(),
             "dataset": args.dataset,
-            "model": "mock" if settings.use_mock_llm else settings.gemini_model,
+            "model": settings.model_name,
+            "rules": settings.smartingest_rules_path,
             **report.as_dict(),
             "per_example": report.per_example,
         }

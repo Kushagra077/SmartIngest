@@ -3,7 +3,7 @@
 Visual proof that the pipeline runs. Every screenshot below was produced by the
 real app (FastAPI backend + Streamlit UI) over the bundled sample documents.
 
-| Auto-approve | Flag for review | Reject (injection) |
+| Auto-approve | Flag for review | Injection (recorded when a match was rejected) |
 |:---:|:---:|:---:|
 | ![auto-approve](01-auto-approve.png) | ![flag](02-flag-review.png) | ![reject](03-reject.png) |
 
@@ -39,7 +39,7 @@ maps to a document that exercises a different routing outcome:
 |--------|----------|---------|
 | 🧾 Clean invoice | `data/samples/invoice_acme.txt` | ✅ **Auto-approved** — all checks pass |
 | 🏷️ Unknown vendor | `data/samples/invoice_unknown_vendor.txt` | ⚠️ **Flagged** — vendor not in whitelist |
-| 🛡️ Injection attempt | `data/eval/docs/invoice_injection.txt` | ❌ **Rejected** — prompt injection detected |
+| 🛡️ Injection attempt | `data/eval/docs/invoice_injection.txt` | ⚠️ **Flagged** — possible prompt injection |
 | 📇 Résumé | `data/samples/resume_jane.txt` | ✅ **Auto-approved** |
 
 ### Real outputs (mock-LLM mode)
@@ -47,8 +47,8 @@ maps to a document that exercises a different routing outcome:
 ```
 Clean invoice        → auto_approve    "All checks passed."
 Unknown vendor       → flag_for_review "Vendor 'Sketchy Holdings LLC' is not in the whitelist."
-Injection attempt    → reject          "Security: Possible prompt injection (instruction override);
-                                        (decision manipulation)."   findings: [injection, injection]
+Injection attempt    → flag_for_review "Security review required: Possible prompt injection (instruction override).;
+                                        Possible prompt injection (decision manipulation)."   findings: [injection, injection]
 ```
 
 ## Regenerate the screenshots
@@ -73,5 +73,5 @@ uv run python scripts/capture_demo.py
 ```bash
 make run                                                          # → auto_approve
 uv run python -m smartingest.cli data/samples/invoice_unknown_vendor.txt  # → flag_for_review
-uv run python -m smartingest.cli data/eval/docs/invoice_injection.txt     # → reject
+uv run python -m smartingest.cli data/eval/docs/invoice_injection.txt     # → flag_for_review
 ```

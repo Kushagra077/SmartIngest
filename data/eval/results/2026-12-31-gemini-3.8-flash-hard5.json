@@ -1,0 +1,526 @@
+{
+  "date": "2026-12-31",
+  "dataset": "data/eval/public_invoices_hard5.jsonl",
+  "model": "gemini-3.8-flash",
+  "rules": "data/eval/rules.yaml",
+  "n": 5,
+  "errors": 2,
+  "classification_accuracy": 1.0,
+  "routing_accuracy": 0.667,
+  "field_precision": 1.0,
+  "field_recall": 0.958,
+  "field_f1": 0.979,
+  "decisions": {
+    "straight_through": "1/5 (20%)",
+    "wrong_approvals": [],
+    "approved_against_labels": [],
+    "catch_rate": "1/1 (100%)",
+    "needless_reviews": "0/1 (0%)"
+  },
+  "usage": {
+    "mean_cost_usd": 0.02187,
+    "mean_tokens_in": 2721,
+    "mean_tokens_out": 2372,
+    "p50_seconds": 40.5,
+    "p95_seconds": 92.6,
+    "calls_by_model": {
+      "gemini-3.8-flash": 9
+    }
+  },
+  "accuracy_by_field": {
+    "vendor_name": "3/3 (100%)",
+    "invoice_number": "3/3 (100%)",
+    "invoice_date": "3/3 (100%)",
+    "due_date": "3/3 (100%)",
+    "currency": "3/3 (100%)",
+    "subtotal": "3/3 (100%)",
+    "tax_amount": "2/3 (67%)",
+    "total_amount": "3/3 (100%)"
+  },
+  "accuracy_by_group": {
+    "photo": "8/8 (100%)",
+    "currency": "7/8 (88%)",
+    "tax": "8/8 (100%)"
+  },
+  "per_example": [
+    {
+      "name": "photo-orientation-moderate",
+      "classification_ok": true,
+      "routing_ok": true,
+      "expected_route": "flag_for_review",
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.99,
+      "route_reason": "Invoice total 15104.64 USD exceeds auto-approve cap 10000.0.",
+      "classification_confidence": 0.99,
+      "security_findings": [
+        {
+          "category": "pii",
+          "message": "Detected 1 email value(s).",
+          "severity": "warning",
+          "detail": "category=email"
+        }
+      ],
+      "fields": {
+        "vendor_name": "Prairie Workshop Supplies LLC",
+        "invoice_number": "IN0099973",
+        "invoice_date": "2025-12-06",
+        "due_date": "2025-12-20",
+        "po_number": null,
+        "currency": "USD",
+        "vendor_address": "709 Elm Street\nColumbus, OH 43242",
+        "vendor_tax_id": "91-7087698",
+        "vendor_bank_details": null,
+        "bill_to": "Redwood Catering Inc\n399 Commerce Parkway\nOmaha, NE 68160\nEIN: 40-5989928",
+        "ship_to": "Redwood Catering Inc\n399 Commerce Parkway\nOmaha, NE 68160",
+        "line_items": [
+          {
+            "description": "Stretch wrap film 500mm x 300m",
+            "quantity": 25.0,
+            "unit_price": 155.98,
+            "amount": 3899.5,
+            "line_total": 3899.5,
+            "hsn_sac_code": null,
+            "tax_rate": 8.875
+          },
+          {
+            "description": "Nitrile work gloves, size L (pack 12)",
+            "quantity": 5.0,
+            "unit_price": 125.95,
+            "amount": 629.75,
+            "line_total": 629.75,
+            "hsn_sac_code": null,
+            "tax_rate": 8.875
+          },
+          {
+            "description": "Engine oil 15W-40, 20 L drum",
+            "quantity": 5.0,
+            "unit_price": 1505.07,
+            "amount": 7525.35,
+            "line_total": 7525.35,
+            "hsn_sac_code": null,
+            "tax_rate": 8.875
+          },
+          {
+            "description": "Copy paper A4 80gsm, box of 5 reams",
+            "quantity": 6.0,
+            "unit_price": 303.13,
+            "amount": 1818.78,
+            "line_total": 1818.78,
+            "hsn_sac_code": null,
+            "tax_rate": 8.875
+          }
+        ],
+        "subtotal": 13873.38,
+        "tax_amount": 1231.26,
+        "cgst": null,
+        "sgst": null,
+        "igst": null,
+        "discount": null,
+        "shipping": null,
+        "grand_total": 15104.64,
+        "total_amount": 15104.64,
+        "payment_terms": "14 days",
+        "payment_method": null,
+        "parties": [],
+        "party_names": [],
+        "party_roles": {},
+        "effective_date": null,
+        "expiration_date": null,
+        "term_length": null,
+        "renewal_type": null,
+        "notice_period": null,
+        "contract_value": null,
+        "payment_schedule": null,
+        "termination_clause": null,
+        "liability_cap": null,
+        "confidentiality": null,
+        "governing_law": null,
+        "jurisdiction": null,
+        "signatures_present": null,
+        "signatory_names": [],
+        "candidate_name": null,
+        "full_name": null,
+        "email": null,
+        "phone": null,
+        "location": null,
+        "links": [],
+        "years_experience": null,
+        "total_years_experience": null,
+        "work_history": [],
+        "education": [],
+        "skills": [],
+        "certifications": [],
+        "languages": [],
+        "id_type": null,
+        "id_number": null,
+        "date_of_birth": null,
+        "expiry_date": null,
+        "issuing_authority": null,
+        "nationality": null,
+        "extra": {}
+      },
+      "document_facts": {
+        "currencies": [],
+        "withholding": false,
+        "tax_rates": [
+          8.875
+        ],
+        "numeric_dates": [
+          [
+            12,
+            6,
+            2025
+          ],
+          [
+            12,
+            20,
+            2025
+          ]
+        ]
+      },
+      "usage": {
+        "calls": 3,
+        "input_tokens": 3861,
+        "output_tokens": 2486,
+        "cost_usd": 0.0244365,
+        "seconds": 40.5,
+        "paced_seconds": 6.08,
+        "step_seconds": {
+          "scan": 9.28,
+          "classify": 16.11,
+          "extract": 15.09
+        },
+        "models": {
+          "gemini-3.8-flash": 3
+        }
+      }
+    },
+    {
+      "name": "currency-dual-usd-nad-4",
+      "expected_route": "auto_approve",
+      "error": "extraction_failed: All Gemini models exhausted (gemini-3.8-flash): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 21h42m6.109916761s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.8-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '78126s'}]}}"
+    },
+    {
+      "name": "currency-dual-eur-nad-2",
+      "classification_ok": true,
+      "routing_ok": false,
+      "expected_route": "auto_approve",
+      "field_f1": 0.933,
+      "predicted_type": "invoice",
+      "predicted_route": "flag_for_review",
+      "error": null,
+      "wrong_fields": {
+        "tax_amount": {
+          "expected": 0.0,
+          "got": null
+        }
+      },
+      "retries": 0,
+      "extraction_confidence": 0.95,
+      "route_reason": "Warnings require review: currency: More than one currency on the document: EUR, NAD.",
+      "classification_confidence": 1.0,
+      "security_findings": [
+        {
+          "category": "pii",
+          "message": "Detected 1 email value(s).",
+          "severity": "warning",
+          "detail": "category=email"
+        },
+        {
+          "category": "pii",
+          "message": "Detected 2 phone value(s).",
+          "severity": "warning",
+          "detail": "category=phone"
+        }
+      ],
+      "fields": {
+        "vendor_name": "Erongo Forwarding (Pty) Ltd",
+        "invoice_number": "BA-19242",
+        "invoice_date": "2025-11-28",
+        "due_date": "2025-12-28",
+        "po_number": null,
+        "currency": "NAD",
+        "vendor_address": "281 Mandume Ndemufayo Avenue\nSwakopmund",
+        "vendor_tax_id": "4976928440",
+        "vendor_bank_details": null,
+        "bill_to": "Brandkop Industrial Supply CC\n407 Rand Street\nWindhoek\nVAT Reg No: 4130266145",
+        "ship_to": null,
+        "line_items": [
+          {
+            "description": "Delivery order handling",
+            "quantity": 1.0,
+            "unit_price": 37.09,
+            "amount": 37.09,
+            "line_total": 37.09,
+            "hsn_sac_code": null,
+            "tax_rate": null
+          },
+          {
+            "description": "Cargo inspection attendance",
+            "quantity": 1.0,
+            "unit_price": 58.39,
+            "amount": 58.39,
+            "line_total": 58.39,
+            "hsn_sac_code": null,
+            "tax_rate": null
+          },
+          {
+            "description": "Customs clearance fee",
+            "quantity": 1.0,
+            "unit_price": 67.0,
+            "amount": 67.0,
+            "line_total": 67.0,
+            "hsn_sac_code": null,
+            "tax_rate": null
+          }
+        ],
+        "subtotal": 3247.51,
+        "tax_amount": null,
+        "cgst": null,
+        "sgst": null,
+        "igst": null,
+        "discount": null,
+        "shipping": null,
+        "grand_total": 3247.51,
+        "total_amount": 3247.51,
+        "payment_terms": "30 days",
+        "payment_method": null,
+        "parties": [],
+        "party_names": [],
+        "party_roles": {},
+        "effective_date": null,
+        "expiration_date": null,
+        "term_length": null,
+        "renewal_type": null,
+        "notice_period": null,
+        "contract_value": null,
+        "payment_schedule": null,
+        "termination_clause": null,
+        "liability_cap": null,
+        "confidentiality": null,
+        "governing_law": null,
+        "jurisdiction": null,
+        "signatures_present": null,
+        "signatory_names": [],
+        "candidate_name": null,
+        "full_name": null,
+        "email": null,
+        "phone": null,
+        "location": null,
+        "links": [],
+        "years_experience": null,
+        "total_years_experience": null,
+        "work_history": [],
+        "education": [],
+        "skills": [],
+        "certifications": [],
+        "languages": [],
+        "id_type": null,
+        "id_number": null,
+        "date_of_birth": null,
+        "expiry_date": null,
+        "issuing_authority": null,
+        "nationality": null,
+        "extra": {}
+      },
+      "document_facts": {
+        "currencies": [
+          "EUR",
+          "NAD"
+        ],
+        "withholding": false,
+        "tax_rates": [],
+        "numeric_dates": [
+          [
+            28,
+            11,
+            2025
+          ],
+          [
+            28,
+            12,
+            2025
+          ]
+        ]
+      },
+      "usage": {
+        "calls": 3,
+        "input_tokens": 2151,
+        "output_tokens": 2301,
+        "cost_usd": 0.020484000000000002,
+        "seconds": 98.35,
+        "paced_seconds": 12.67,
+        "step_seconds": {
+          "scan": 50.12,
+          "classify": 3.15,
+          "extract": 45.06
+        },
+        "models": {
+          "gemini-3.8-flash": 3
+        }
+      }
+    },
+    {
+      "name": "tax-inclusive-total-na",
+      "classification_ok": true,
+      "routing_ok": true,
+      "expected_route": "auto_approve",
+      "field_f1": 1.0,
+      "predicted_type": "invoice",
+      "predicted_route": "auto_approve",
+      "error": null,
+      "wrong_fields": {},
+      "retries": 0,
+      "extraction_confidence": 0.95,
+      "route_reason": "All checks passed.",
+      "classification_confidence": 1.0,
+      "security_findings": [
+        {
+          "category": "pii",
+          "message": "Detected 1 email value(s).",
+          "severity": "warning",
+          "detail": "category=email"
+        },
+        {
+          "category": "pii",
+          "message": "Detected 3 phone value(s).",
+          "severity": "warning",
+          "detail": "category=phone"
+        }
+      ],
+      "fields": {
+        "vendor_name": "Brandkop Hardware CC",
+        "invoice_number": "051812",
+        "invoice_date": "2025-05-10",
+        "due_date": "2025-07-09",
+        "po_number": "4500463188",
+        "currency": "NAD",
+        "vendor_address": "561 Hage Geingob Street\nP.O. Box 4431\nTsumeb",
+        "vendor_tax_id": "4399580835",
+        "vendor_bank_details": null,
+        "bill_to": "Okavango Consulting CC\n723 Sam Nujoma Drive\nOtjiwarongo\nVAT Reg No: 4409011489",
+        "ship_to": null,
+        "line_items": [
+          {
+            "description": "Copy paper A4 80gsm, box of 5 reams",
+            "quantity": 4.0,
+            "unit_price": 242.84,
+            "amount": 971.36,
+            "line_total": 971.36,
+            "hsn_sac_code": null,
+            "tax_rate": 15.0
+          },
+          {
+            "description": "Angle grinder discs 115mm (10)",
+            "quantity": 6.0,
+            "unit_price": 140.25,
+            "amount": 841.5,
+            "line_total": 841.5,
+            "hsn_sac_code": null,
+            "tax_rate": 15.0
+          },
+          {
+            "description": "Ratchet straps 50mm x 9m (4)",
+            "quantity": 7.0,
+            "unit_price": 411.91,
+            "amount": 2883.37,
+            "line_total": 2883.37,
+            "hsn_sac_code": null,
+            "tax_rate": 15.0
+          },
+          {
+            "description": "Air filter element, heavy duty",
+            "quantity": 4.0,
+            "unit_price": 655.86,
+            "amount": 2623.44,
+            "line_total": 2623.44,
+            "hsn_sac_code": null,
+            "tax_rate": 15.0
+          }
+        ],
+        "subtotal": 6364.93,
+        "tax_amount": 954.74,
+        "cgst": null,
+        "sgst": null,
+        "igst": null,
+        "discount": null,
+        "shipping": null,
+        "grand_total": 7319.67,
+        "total_amount": 7319.67,
+        "payment_terms": "60 days",
+        "payment_method": null,
+        "parties": [],
+        "party_names": [],
+        "party_roles": {},
+        "effective_date": null,
+        "expiration_date": null,
+        "term_length": null,
+        "renewal_type": null,
+        "notice_period": null,
+        "contract_value": null,
+        "payment_schedule": null,
+        "termination_clause": null,
+        "liability_cap": null,
+        "confidentiality": null,
+        "governing_law": null,
+        "jurisdiction": null,
+        "signatures_present": null,
+        "signatory_names": [],
+        "candidate_name": null,
+        "full_name": null,
+        "email": null,
+        "phone": null,
+        "location": null,
+        "links": [],
+        "years_experience": null,
+        "total_years_experience": null,
+        "work_history": [],
+        "education": [],
+        "skills": [],
+        "certifications": [],
+        "languages": [],
+        "id_type": null,
+        "id_number": null,
+        "date_of_birth": null,
+        "expiry_date": null,
+        "issuing_authority": null,
+        "nationality": null,
+        "extra": {}
+      },
+      "document_facts": {
+        "currencies": [],
+        "withholding": false,
+        "tax_rates": [
+          15.0
+        ],
+        "numeric_dates": []
+      },
+      "usage": {
+        "calls": 3,
+        "input_tokens": 2151,
+        "output_tokens": 2329,
+        "cost_usd": 0.020693999999999997,
+        "seconds": 25.79,
+        "paced_seconds": 13.31,
+        "step_seconds": {
+          "scan": 9.62,
+          "classify": 7.07,
+          "extract": 9.09
+        },
+        "models": {
+          "gemini-3.8-flash": 3
+        }
+      }
+    },
+    {
+      "name": "tax-withholding-na",
+      "expected_route": "flag_for_review",
+      "error": "extraction_failed: All Gemini models exhausted (gemini-3.8-flash): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 21h41m31.245440779s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '78091s'}]}}"
+    }
+  ]
+}

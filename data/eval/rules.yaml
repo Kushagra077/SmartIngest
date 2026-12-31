@@ -1,0 +1,133 @@
+# Written by scripts/fetch_public_invoices.py: config/rules.yaml with the
+# benchmark's vendors as known. Do not edit; run the script again.
+thresholds:
+  min_confidence: 0.75
+  invoice_auto_approve_max_amount:
+    USD: 10000
+    EUR: 9000
+    GBP: 7500
+    INR: 900000
+    ZAR: 170000
+    NAD: 170000
+    ZMW: 200000
+vendor_whitelist:
+- Acme Industrial Supply Co
+- Blouberg Engineering Supplies (Pty) Ltd
+- Blouberg Industrial Supply CC
+- Blouberg Tyre & Parts (Pty) Ltd
+- Brandkop Hardware CC
+- Brandkop Trucking (Pty) Ltd
+- Brightware Software Inc
+- Calanque Hardware SARL
+- Chisamba Office Supplies Limited
+- Copperline Workshop Supplies Ltd
+- Drakensig Border Services (Pty) Ltd
+- Drakensig Transport (Pty) Ltd
+- Drakensig Tyre & Parts (Pty) Ltd
+- Erongo Border Services (Pty) Ltd
+- Erongo Border Services CC
+- Erongo Engineering Supplies (Pty) Ltd
+- Erongo Forwarding (Pty) Ltd
+- Erongo Office Supplies CC
+- Erongo Tyre & Parts (Pty) Ltd
+- Erongo Workshop Supplies (Pty) Ltd
+- Etosha Gate Border Services (Pty) Ltd
+- Etosha Gate Cargo (Pty) Ltd
+- Etosha Gate Clearing & Forwarding (Pty) Ltd
+- Etosha Gate Office Supplies (Pty) Ltd
+- Etosha Gate Shipping Agencies CC
+- Etosha Gate Workshop Supplies (Pty) Ltd
+- Foundry Metalworks
+- Greenleaf Office Supply
+- Highveld Engineering Supplies (Pty) Ltd
+- Highveld Hardware (Pty) Ltd
+- Highveld Packaging (Pty) Ltd
+- Highveld Tyre & Parts (Pty) Ltd
+- Highveld Workshop Supplies (Pty) Ltd
+- Ironbridge Tyre & Parts Co
+- Kafue Office Supplies Limited
+- Kalahari Office Supplies (Pty) Ltd
+- Karoo Cargo (Pty) Ltd
+- Karoo Carriers (Pty) Ltd
+- Karoo Packaging CC
+- Karoo Tyre & Parts (Pty) Ltd
+- Klipspruit Border Services CC
+- Klipspruit Clearing & Forwarding (Pty) Ltd
+- Klipspruit Engineering Supplies (Pty) Ltd
+- Klipspruit Hardware (Pty) Ltd
+- Kransberg Clearing & Forwarding (Pty) Ltd
+- Kransberg Hardware (Pty) Ltd
+- Kunene Clearing & Forwarding (Pty) Ltd
+- Kunene Hardware CC
+- Kunene Office Supplies CC
+- Luangwa Packaging Ltd
+- Mersey Engineering Supplies Limited
+- Mersey Office Supplies Ltd
+- Mukuba Workshop Supplies Ltd
+- Namib Sands Industrial Supply (Pty) Ltd
+- Namib Sands Logistics CC
+- Namib Sands Transport (Pty) Ltd
+- Namib Sands Workshop Supplies CC
+- Nordhafen Workshop Supplies GmbH
+- Nordhafen Workshop Supplies GmbH & Co. KG
+- Northwind Logistics LLC
+- Okavango Engineering Supplies (Pty) Ltd
+- Okavango Hardware (Pty) Ltd
+- Okavango Packaging (Pty) Ltd
+- Ostwall Engineering Supplies GmbH
+- Pennine Tyre & Parts Limited
+- Pennine Tyre & Parts plc
+- Prairie Office Supplies Co
+- Prairie Workshop Supplies LLC
+- Redwood Line Haul Co
+- Redwood Office Supplies Corp
+- Redwood Packaging Co
+- Severn Industrial Supply Ltd
+- Skeleton Bay Engineering Supplies (Pty) Ltd
+- Skeleton Bay Industrial Supply CC
+- Suidkus Clearing & Forwarding CC
+- Suidkus Industrial Supply (Pty) Ltd
+- Suidkus Shipping Agencies CC
+- Suidkus Tyre & Parts (Pty) Ltd
+- Suidkus Workshop Supplies (Pty) Ltd
+- Summit Cargo LLC
+- Vaalrand Clearing & Forwarding (Pty) Ltd
+- Vaalrand Hardware (Pty) Ltd
+- Vaalrand Packaging (Pty) Ltd
+- Vaalrand Tyre & Parts (Pty) Ltd
+- Waalhaven Industrial Supply B.V.
+- Waalhaven Office Supplies B.V.
+- Zambezi Reach IT Services Ltd
+- Zambezi Reach Transport Limited
+tax_id_formats:
+  gstin: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$
+  pan: ^[A-Z]{5}[0-9]{4}[A-Z]$
+  ein: ^[0-9]{2}-?[0-9]{7}$
+  vat: ^[A-Z]{2}[0-9A-Z]{2,12}$
+  ten_digit: ^[0-9]{10}$
+id_number_formats:
+  aadhaar: ^[2-9][0-9]{3}\s?[0-9]{4}\s?[0-9]{4}$
+  pan: ^[A-Z]{5}[0-9]{4}[A-Z]$
+  passport: ^[A-Z][0-9]{7}$
+  drivers_license: ^[A-Z0-9-]{6,20}$
+document_types:
+  invoice:
+    review_fields:
+    - vendor_name
+    - invoice_number
+    - total_amount
+    - invoice_date
+    total_tolerance: 0.05
+    max_discount_share: 0.2
+  contract:
+    required_fields:
+    - parties
+    - effective_date
+  resume:
+    required_fields:
+    - candidate_name
+    - email
+  id_document:
+    required_fields:
+    - full_name
+    - id_number

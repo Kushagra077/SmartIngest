@@ -39,6 +39,13 @@ jobs:
       - name: Evaluation gate
         run: uv run python -m smartingest.eval.runner --mock
 
+      # Reruns the routing rules on a saved real-model result and fails if they
+      # now approve an invoice wrongly that they did not before. No model call.
+      - name: Routing check on the saved dev result
+        run: >
+          uv run python -m smartingest.eval.replay
+          data/eval/results/2026-12-30-gemini-3.5-flash-lite-dev-step5.json --check
+
   docker:
     name: Docker image starts
     runs-on: ubuntu-latest

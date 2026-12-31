@@ -32,6 +32,11 @@ dependencies = [
     "pillow>=10.0.0",
 ]
 
+[project.optional-dependencies]
+local = [
+    "pypdfium2>=5.16.1",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.0.0",

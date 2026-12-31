@@ -1,11 +1,23 @@
 """Download the public invoice eval set and write its labels.
 
-60 synthetic invoices (PDFs, scans, phone photos, handwriting) from the "Invoice
+The 167 synthetic invoices (PDFs, scans, phone photos, handwriting) of the "Invoice
 Extraction Benchmark v1" by InvoiceParser Pro, CC BY 4.0:
 https://huggingface.co/datasets/drew-ipp/invoice-extraction-benchmark
 
-The revision is pinned and every file is checked against the published hash. The
-sample is fixed by a rule (see ``pick``), not by hand.
+The revision is pinned and every file is checked against the published hash. They
+are split in two:
+
+* dev, 60 invoices: used to find mistakes and tune checks. Fixed by a rule (see
+  ``pick``), not by hand.
+* test, the other 107: run once, after tuning is finished.
+
+The benchmark's 14 other documents (credit notes, statements, files holding
+several invoices) are saved too. SmartIngest has no type for them, so the only
+right answer is not to approve one.
+
+It also writes the rules the eval runs with (``config/rules.yaml`` with the
+benchmark's vendors as known) and each invoice's expected route, which comes from
+the labels alone (see ``expected_route``), never from a run.
 
     uv run python scripts/fetch_public_invoices.py
 """
@@ -19,6 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
+import yaml
 
 REVISION = "446bab08662790cb39457792243bff5704373b95"
 BASE = (
@@ -27,10 +40,14 @@ BASE = (
 )
 EVAL_DIR = Path("data/eval")
 DOCS_DIR = EVAL_DIR / "public"  # not in git
-LABELS = EVAL_DIR / "public_invoices.jsonl"
+DEV_LABELS = EVAL_DIR / "public_invoices.jsonl"
+TEST_LABELS = EVAL_DIR / "public_invoices_test.jsonl"
+OTHER_LABELS = EVAL_DIR / "public_other.jsonl"
+BASE_RULES = Path("config/rules.yaml")
+EVAL_RULES = EVAL_DIR / "rules.yaml"
+HELD_OUT_VENDORS = 10  # left off the known list, to test the unknown-vendor check
 
-# Documents per category. Credit notes, statements and files holding several
-# invoices are left out: SmartIngest has no document type for them.
+# Documents per category in dev.
 SAMPLE = {
     "clean": 10,
     "photo": 12,
@@ -74,8 +91,28 @@ def pick(documents: list[dict]) -> list[dict]:
     return chosen
 
 
-def download(doc: dict) -> dict:
-    """Save one document and return its label line."""
+def held_out(vendors: set[str]) -> set[str]:
+    """Vendors to treat as unknown: the first few in hash order."""
+    ordered = sorted(vendors, key=lambda v: hashlib.sha256(v.encode()).hexdigest())
+    return set(ordered[:HELD_OUT_VENDORS])
+
+
+def expected_route(key: dict, known: set[str], limits: dict[str, float]) -> str:
+    """Approve a complete, consistent invoice from a known vendor within its limit."""
+    approve = (
+        key["vendor_name"] in known
+        and bool(key["invoice_number"])
+        and bool(key["invoice_date"])
+        and key["total"] is not None
+        and not key["should_flag"]
+        and key["currency"] in limits
+        and key["total"] <= limits[key["currency"]]
+    )
+    return "auto_approve" if approve else "flag_for_review"
+
+
+def fetch(doc: dict) -> Path:
+    """Save one document, unless it is already there, and check its hash."""
     path = DOCS_DIR / Path(doc["file"]).name
     if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != doc["sha256"]:
         response = requests.get(f"{BASE}/{doc['file']}", timeout=60)
@@ -83,7 +120,26 @@ def download(doc: dict) -> dict:
         if hashlib.sha256(response.content).hexdigest() != doc["sha256"]:
             raise SystemExit(f"Hash mismatch for {doc['file']}")
         path.write_bytes(response.content)
+    return path
 
+
+def download_other(doc: dict) -> dict:
+    """Label a document that is not a single invoice: it must not be approved."""
+    path = fetch(doc)
+    return {
+        "name": doc["doc_id"],
+        "file": path.as_posix(),
+        "mime_type": MIME[path.suffix],
+        "group": doc["kind"],
+        "expected_type": "unknown",
+        "expected_fields": {},
+        "expected_route": "flag_for_review",
+    }
+
+
+def download(doc: dict, known: set[str], limits: dict[str, float]) -> dict:
+    """Save one invoice and return its label line."""
+    path = fetch(doc)
     key = doc["expected"]
     labelled = {ours: key[theirs] for theirs, ours in FIELDS.items() if theirs in key["scored"]}
     return {
@@ -94,6 +150,7 @@ def download(doc: dict) -> dict:
         "expected_type": "invoice",
         "expected_fields": {k: v for k, v in labelled.items() if v is not None},
         "absent_fields": [k for k, v in labelled.items() if v is None],
+        "expected_route": expected_route(key, known, limits),
     }
 
 
@@ -101,11 +158,34 @@ def main() -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     manifest = requests.get(f"{BASE}/manifest.json", timeout=60)
     manifest.raise_for_status()
-    documents = pick(manifest.json()["documents"])
+    documents = manifest.json()["documents"]
+
+    # Known vendors come from every invoice, so later samples are covered too.
+    vendors = {d["expected"]["vendor_name"] for d in documents if d["kind"] == "invoice"}
+    known = vendors - held_out(vendors)
+    rules = yaml.safe_load(BASE_RULES.read_text(encoding="utf-8"))
+    rules["vendor_whitelist"] = sorted(known)
+    EVAL_RULES.write_text(
+        "# Written by scripts/fetch_public_invoices.py: config/rules.yaml with the\n"
+        "# benchmark's vendors as known. Do not edit; run the script again.\n"
+        + yaml.safe_dump(rules, sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+    )
+    limits = rules["thresholds"]["invoice_auto_approve_max_amount"]
+
+    dev = pick(documents)
+    in_dev = {d["doc_id"] for d in dev}
+    test = [d for d in documents if d["kind"] == "invoice" and d["doc_id"] not in in_dev]
+
     with ThreadPoolExecutor(max_workers=6) as pool:
-        rows = list(pool.map(download, documents))
-    LABELS.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-    print(f"{len(rows)} invoices in {DOCS_DIR}, labels in {LABELS}")
+        for labels, split in ((DEV_LABELS, dev), (TEST_LABELS, test)):
+            rows = list(pool.map(lambda d: download(d, known, limits), split))
+            labels.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            print(f"{len(rows)} invoices in {DOCS_DIR}, labels in {labels}")
+        other = [d for d in documents if d["kind"] != "invoice"]
+        rows = list(pool.map(download_other, other))
+        OTHER_LABELS.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        print(f"{len(rows)} other documents in {DOCS_DIR}, labels in {OTHER_LABELS}")
 
 
 if __name__ == "__main__":

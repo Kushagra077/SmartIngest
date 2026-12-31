@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import Enum
-from typing import get_args
+from typing import Any, get_args
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -299,6 +299,8 @@ class Usage(BaseModel):
     cost_usd: float | None = 0.0
     seconds: float = 0.0  # the whole pipeline with retries, without the pacing below
     paced_seconds: float = 0.0  # time spent waiting to stay under the quota
+    # Seconds in each model step (scan, classify, extract), retries added up.
+    step_seconds: dict[str, float] = Field(default_factory=dict)
     models: dict[str, int] = Field(default_factory=dict)  # calls per model
 
 
@@ -313,6 +315,7 @@ class PipelineResult(BaseModel):
     fields: ExtractedFields = Field(default_factory=ExtractedFields)
     validation_issues: list[ValidationIssue] = Field(default_factory=list)
     security_findings: list[SecurityFinding] = Field(default_factory=list)
+    document_facts: dict[str, Any] = Field(default_factory=dict)
     route: RouteDecision | None = None
     route_reason: str = ""
     retries: int = 0
