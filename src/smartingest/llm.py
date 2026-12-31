@@ -570,6 +570,7 @@ def get_llm_client(settings: Settings) -> LLMClient:
             settings.local_llm_url,
             settings.local_llm_model,
             settings.local_llm_timeout_seconds,
+            use_ocr=settings.local_ocr,
         )
     chain = settings.gemini_model_chain
     logger.info("Using GeminiClient with model chain: %s", " -> ".join(chain))

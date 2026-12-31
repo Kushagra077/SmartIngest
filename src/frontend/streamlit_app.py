@@ -24,6 +24,8 @@ from smartingest.models import SENSITIVE_FIELD_NAMES
 API_URL = os.environ.get("SMARTINGEST_API_URL", "http://localhost:8000")
 API_KEY = os.environ.get("SMARTINGEST_API_KEY", "")
 HEADERS = {"X-API-Key": API_KEY} if API_KEY else {}
+# How long to wait for one document. A local model without a GPU needs longer.
+WAIT_SECONDS = float(os.environ.get("SMARTINGEST_UI_WAIT_SECONDS", "240"))
 # Set on the public demo to warn visitors before they upload anything.
 IS_DEMO = os.environ.get("SMARTINGEST_DEMO", "").lower() == "true"
 
@@ -90,7 +92,7 @@ def run_and_render(name: str, data: bytes, mime: str, reveal: bool) -> None:
             render_result(result, redact=not reveal)
 
 
-def poll_result(job_id: str, placeholder, timeout: float = 240.0) -> dict | None:
+def poll_result(job_id: str, placeholder, timeout: float = WAIT_SECONDS) -> dict | None:
     """Poll /status until the job finishes, animating a progress bar."""
     deadline = time.time() + timeout
     progress = placeholder.progress(0, text="Queued…")

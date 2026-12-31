@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from smartingest.agents.router import route_decision
+from smartingest.config import Settings
 from smartingest.models import (
     DocumentType,
     ExtractedFields,
@@ -116,3 +117,29 @@ def test_suspected_injection_is_never_approved(rules, settings, issues, expected
     }
     decision, _ = route_decision(state, rules, settings)
     assert decision == expected
+
+
+@pytest.mark.parametrize(
+    "backend,choice,expected",
+    [
+        ("local", None, RouteDecision.FLAG_FOR_REVIEW),
+        ("local", True, RouteDecision.AUTO_APPROVE),
+        ("gemini", None, RouteDecision.AUTO_APPROVE),
+        ("gemini", False, RouteDecision.FLAG_FOR_REVIEW),
+    ],
+)
+def test_a_local_model_does_not_approve_unless_told_to(rules, backend, choice, expected):
+    settings = Settings(
+        _env_file=None,
+        smartingest_mock_llm=False,
+        gemini_api_key="k",
+        smartingest_llm_backend=backend,
+        smartingest_auto_approve=choice,
+    )
+    state = {
+        "document_type": DocumentType.INVOICE,
+        "classification_confidence": 0.95,
+        "fields": ExtractedFields(vendor_name="Acme Corp", total_amount=100.0, currency="USD"),
+        "validation_issues": [],
+    }
+    assert route_decision(state, rules, settings)[0] == expected

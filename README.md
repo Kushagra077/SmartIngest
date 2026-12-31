@@ -107,6 +107,30 @@ uv run python -m smartingest.cli data/samples/invoice_acme.txt --mock
 uv run python -m smartingest.eval.runner --mock
 ```
 
+### Running offline (experimental)
+
+Documents never leave your machine: PP-OCRv6 reads the page and a small model (Qwen3.5-2B) picks out
+the fields. No API key is needed.
+
+```bash
+docker compose -f docker-compose.offline.yml up --build   # UI on http://localhost:8501
+```
+
+The first start downloads the model (1.3 GB). The API and the model server have no internet access.
+Containers can't use a Mac's GPU, so on a Mac it is faster to run
+[llama.cpp](https://github.com/ggml-org/llama.cpp) directly:
+
+```bash
+uv sync --extra local
+llama-server -hf unsloth/Qwen3.5-2B-GGUF:Q4_K_M --no-mmproj -c 8192 -np 1 --reasoning off
+SMARTINGEST_LLM_BACKEND=local SMARTINGEST_MOCK_LLM=false make api
+```
+
+**Offline mode never approves a document by itself**, because the small model misreads far more than
+Gemini: 30 of 49 public invoices had a wrong field, against 4 for Gemini on the same ones. Most were
+currency symbols such as `N$` in place of the code. `SMARTINGEST_AUTO_APPROVE=true` turns approval on.
+On an 8 GB Mac a scanned page took about 15 seconds, and multi-page invoices ran short of memory.
+
 ### Resilience: model fallback + rate limiting
 
 Two safeguards protect a free-tier Gemini key. They don't make the app safe to
@@ -234,6 +258,10 @@ benchmark's 98 vendors).
 - An invoice whose line items don't add up to its subtotal. Every field was read correctly, but no
   check compares the lines with the subtotal when subtotal plus tax matches the total.
 
+Checks added after the run now hold the first and third. Replayed on the saved results: 58 approved, 1
+of them bad, and still 8 good invoices held. They were written after seeing these mistakes, so the
+table above remains the fair result.
+
 Other mistakes reached a person: mostly badly degraded photos and invoices showing two currencies.
 One was rejected instead, because a day/month swap put its due date before its invoice date. Of the 8
 needless reviews, 6 involved US dates such as 03/04 that can be read two ways.
@@ -307,11 +335,10 @@ uv run python -m smartingest.cli data/eval/docs/invoice_injection.txt
 
 ## Limitations
 
-- **PDF and image scanning relies on the model.** A document that misleads the model into leaving text out will pass the scan. For them the amounts are checked against that transcript, and names and invoice numbers are not checked. A wrong amount that is printed elsewhere on the page (the total copied as the subtotal) passes.
+- **PDF and image scanning relies on the model.** A document that misleads the model into leaving text out will pass the scan. For them the amounts are checked against that transcript, and names and invoice numbers are not checked. A wrong amount that is printed elsewhere on the page passes that check, and is caught only if the sums stop adding up.
 - **Injection detection is pattern-based.** Rewording an instruction can bypass it, and that document can then be auto-approved.
 - **There is no credit-note type.** A negative total or the words "credit note" or "credit memo" send one to a person. One worded another way, with a positive total, can still be approved.
-- **Offline mode is experimental.** `SMARTINGEST_LLM_BACKEND=local` expects a vision model on a local llama.cpp server, and the one tried ran an 8 GB Mac out of memory. OCR text with a small text model (Qwen3.5-2B, in a benchmark script, not the app) got through 49 of 60 invoices and approved 8, 2 of them with a wrong amount ([results](data/eval/results/2026-12-31-ppocrv6-qwen3.5-2b-dev49.json)).
-- **Line items are not checked against the subtotal** when subtotal plus tax already matches the total.
+- **Offline mode is experimental.** It got through 49 of 60 public invoices on an 8 GB Mac before memory ran short, and approved 8, 2 of them with a wrong amount ([results](data/eval/results/2026-12-31-ppocrv6-qwen3.5-2b-dev49.json)). Later checks catch both, but a person still confirms everything by default.
 - **The eval gate in CI doesn't measure accuracy.** It runs 5 text files against a mock model, and replays the routing rules on a saved result. Runs with a real model are manual.
 - **Access control is one shared key, and it is off by default.** Set `SMARTINGEST_API_KEY` before exposing the API. There are no user accounts: whoever has the key can read any result by its job ID.
 - **Uploads are kept unless you set `SMARTINGEST_RETENTION_MINUTES`.** Otherwise files and results, including any personal data, stay on disk until you delete them.
@@ -336,6 +363,8 @@ SmartIngest/
 │   │   ├── state.py        ← typed AgentState
 │   │   ├── models.py       ← Pydantic contracts
 │   │   ├── llm.py          ← Gemini client + offline mock
+│   │   ├── local_llm.py    ← client for a model on your machine
+│   │   ├── ocr.py          ← PP-OCRv6 page reading
 │   │   ├── rules.py        ← rules loader
 │   │   ├── store.py        ← SQLite job store
 │   │   ├── worker.py       ← background pipeline worker
@@ -346,7 +375,7 @@ SmartIngest/
 │   │   └── eval/           ← dataset · metrics · runner · LangSmith experiment
 │   └── frontend/streamlit_app.py
 ├── data/eval/             ← golden dataset + labeled documents
-├── tests/                 ← pytest suite (127 tests)
+├── tests/                 ← pytest suite (192 tests)
 └── requirements.txt
 ```
 
@@ -357,7 +386,7 @@ LangGraph · Gemini API (multimodal) · FastAPI · Pydantic v2 · LangSmith · S
 ## Testing
 
 ```bash
-make test        # 127 tests: agents, rules, store, guardrails, eval, graph, API
+make test        # 192 tests: agents, rules, store, guardrails, eval, graph, API
 ```
 
 The suite runs entirely in mock-LLM mode, so it needs no API key or network.

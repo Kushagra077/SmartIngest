@@ -248,3 +248,27 @@ def test_a_large_discount_goes_to_a_person(rules, settings, discount, subtotal, 
     state = _invoice_state(discount=discount, subtotal=subtotal, line_items=lines)
     issues = validator_node(state, rules=rules, settings=settings)["validation_issues"]
     assert any(i.field == "discount" and i.severity == "warning" for i in issues) is flagged
+
+
+@pytest.mark.parametrize(
+    "lines,fields,flagged",
+    [
+        ([60.0, 40.0], {"subtotal": 100.0, "tax_amount": 15.0, "total_amount": 115.0}, False),
+        # Line amounts that include the tax are fine.
+        ([69.0, 46.0], {"subtotal": 100.0, "tax_amount": 15.0, "total_amount": 115.0}, False),
+        # A discount, taken off after the subtotal or already before it.
+        ([100.0], {"subtotal": 100.0, "discount": 10.0, "total_amount": 90.0}, False),
+        ([100.0], {"subtotal": 90.0, "discount": 10.0, "total_amount": 90.0}, False),
+        ([100.0], {"subtotal": 100.0, "shipping": 5.0, "total_amount": 105.0}, False),
+        # The total copied as the subtotal; the lines alone would match the total.
+        ([115.0], {"subtotal": 115.0, "tax_amount": 15.0, "total_amount": 115.0}, True),
+        # Lines that do not add up to a subtotal that fits the total.
+        ([60.0, 30.0], {"subtotal": 100.0, "tax_amount": 15.0, "total_amount": 115.0}, True),
+    ],
+)
+def test_the_subtotal_must_fit_the_lines_and_the_total(rules, settings, lines, fields, flagged):
+    items = [LineItem(description="x", amount=amount) for amount in lines]
+    state = _invoice_state(line_items=items, **fields)
+    issues = validator_node(state, rules=rules, settings=settings)["validation_issues"]
+    assert any(i.field == "subtotal" and i.severity == "warning" for i in issues) is flagged
+    assert not any(i.field == "grand_total" for i in issues)

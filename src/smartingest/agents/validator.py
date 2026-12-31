@@ -71,6 +71,39 @@ def _check_required_fields(
     return issues
 
 
+def _check_subtotal(fields: ExtractedFields, tolerance: float) -> list[ValidationIssue]:
+    """Check that the subtotal fits both the total below it and the lines above it.
+
+    The total check accepts any one sum that works, so a wrong subtotal can hide
+    behind lines that match, and wrong lines behind a subtotal that does.
+    """
+    subtotal, total = fields.subtotal, fields.effective_total
+    if subtotal is None or total is None:
+        return []
+    tax, shipping = fields.tax_amount or 0.0, fields.shipping or 0.0
+    discount = abs(fields.discount or 0.0)
+
+    def matches(value: float, options: list[float]) -> bool:
+        return any(round(abs(value - option), 2) <= tolerance for option in options)
+
+    issues: list[ValidationIssue] = []
+    # The discount may already be taken off the subtotal.
+    after = subtotal + tax + shipping
+    if not matches(total, [after, after - discount]):
+        issues.append(
+            _warning("subtotal", f"Subtotal {subtotal} plus tax {tax} does not give the total {total}.")
+        )
+    if fields.line_items:
+        lines = sum(item.effective_total for item in fields.line_items)
+        # Line amounts may include tax, and shipping may be one of the lines.
+        bases = [subtotal, subtotal + tax, subtotal + shipping, subtotal + tax + shipping]
+        if not matches(lines, bases + [base + discount for base in bases]):
+            issues.append(
+                _warning("subtotal", f"Line items add up to {lines:.2f}, not the subtotal {subtotal}.")
+            )
+    return issues
+
+
 def _check_invoice(fields: ExtractedFields, rules: Rules) -> list[ValidationIssue]:
     """Invoice checks: total reconciliation, due-date order, tax-id, whitelist."""
     issues: list[ValidationIssue] = []
@@ -107,6 +140,9 @@ def _check_invoice(fields: ExtractedFields, rules: Rules) -> list[ValidationIssu
                     severity="warning",  # a person can see which number is wrong
                 )
             )
+
+    if not issues:  # the total adds up one way, so check the subtotal's own sums
+        issues += _check_subtotal(fields, rules.doc_type_rules("invoice").get("total_tolerance", 0.01))
 
     # A tax is stated but not the amount before tax. Without a tax, lines that add
     # up to the total need no subtotal.

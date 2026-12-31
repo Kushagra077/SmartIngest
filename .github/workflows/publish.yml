@@ -1,0 +1,83 @@
+# Tests the offline stack, then pushes both images to Docker Hub.
+# Needs two repository secrets: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN.
+# Runs for a version tag (v1.0.0) or by hand from the Actions tab.
+name: Publish images
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-stack:
+    name: Offline stack reads an invoice
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start it
+        run: docker compose -f docker-compose.offline.yml up --build -d # returns once the API is healthy
+
+      - name: Process a scanned invoice
+        run: |
+          cat > job.py <<'EOF'
+          import json, time, requests
+          api = "http://localhost:8000"
+          with open("data/samples/invoice_scan.png", "rb") as scan:
+              reply = requests.post(f"{api}/upload", files={"file": ("a.png", scan, "image/png")})
+          reply.raise_for_status()
+          for _ in range(180):
+              result = requests.get(f"{api}/results/{reply.json()['job_id']}").json()
+              if result.get("route"):
+                  break
+              time.sleep(5)
+          print(json.dumps(result, indent=2))
+          assert result["document_type"] == "invoice" and not result.get("error")
+          assert result["fields"]["total_amount"]
+          assert result["route"] != "auto_approve"  # off by default offline
+          EOF
+          docker compose -f docker-compose.offline.yml exec -T api python - < job.py
+
+      - name: Logs
+        if: failure()
+        run: docker compose -f docker-compose.offline.yml logs --tail 100
+
+  push:
+    name: Push to Docker Hub
+    needs: offline-stack
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { extra: "", suffix: "" }
+          - { extra: local, suffix: -offline }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/smartingest
+          flavor: |
+            latest=true
+            suffix=${{ matrix.suffix }},onlatest=true
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: EXTRA=${{ matrix.extra }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
