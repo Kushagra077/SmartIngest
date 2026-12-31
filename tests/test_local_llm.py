@@ -11,11 +11,13 @@ from smartingest.config import Settings
 from smartingest.llm import LLMError, get_llm_client
 from smartingest.local_llm import LocalClient
 from smartingest.models import DocumentType
+from smartingest.ocr import lines_from_boxes
 from smartingest.usage import track_usage
 
 
-def _client(handler):
-    return LocalClient("http://127.0.0.1:8080", "m", 10, transport=httpx.MockTransport(handler))
+def _client(handler, use_ocr=False):
+    transport = httpx.MockTransport(handler)
+    return LocalClient("http://127.0.0.1:8080", "m", 10, transport=transport, use_ocr=use_ocr)
 
 
 def _reply(content, finish="stop"):
@@ -69,4 +71,37 @@ def test_local_backend_needs_no_key_and_is_never_gemini():
     )
     assert not settings.use_mock_llm
     assert isinstance(get_llm_client(settings), LocalClient)
-    assert settings.model_name == "qwen3-vl-4b"
+    assert settings.model_name == "qwen3.5-2b"
+
+
+def test_with_ocr_the_model_only_gets_text(tmp_path, monkeypatch):
+    image = tmp_path / "scan.png"
+    image.write_bytes(b"\x89PNG fake")
+    monkeypatch.setattr("smartingest.local_llm.read_text", lambda path, mime: "INVOICE 7")
+    seen = []
+
+    def server(request):
+        seen.append(json.loads(request.content))
+        return _reply('{"document_type": "invoice", "confidence": 0.9}')
+
+    client = _client(server, use_ocr=True)
+    assert client.transcribe(str(image), "image/png") == "INVOICE 7"
+    assert seen == []  # the transcript needs no model
+    client.classify(str(image), "image/png")
+    parts = seen[0]["messages"][0]["content"]
+    assert [part["type"] for part in parts] == ["text", "text"]
+    assert "INVOICE 7" in parts[1]["text"]
+
+
+def test_a_page_without_text_is_an_error(tmp_path, monkeypatch):
+    monkeypatch.setattr("smartingest.local_llm.read_text", lambda path, mime: "")
+    with pytest.raises(LLMError):
+        _client(lambda request: _reply("{}"), use_ocr=True).classify("blank.png", "image/png")
+
+
+def test_boxes_become_lines_read_left_to_right():
+    def box(x, y):
+        return [[x, y], [x + 50, y], [x + 50, y + 10], [x, y + 10]]
+
+    boxes = [box(200, 2), box(0, 0), box(0, 40)]
+    assert lines_from_boxes(boxes, ["10.00", "Widget", "TOTAL"]) == "Widget  10.00\nTOTAL"

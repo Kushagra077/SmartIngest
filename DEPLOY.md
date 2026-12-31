@@ -97,7 +97,23 @@ refactored to call the pipeline in-process — ask and I'll wire it up.)
 
 ---
 
-## 5. Pre-deploy checklist
+## 5. Publish to Docker Hub
+
+`.github/workflows/publish.yml` runs the offline stack on a scanned invoice, then pushes two images for
+Intel and ARM: `smartingest:latest` (Gemini) and `smartingest:latest-offline` (with OCR; the model is
+downloaded on first start, not included).
+
+1. On Docker Hub, create an access token with read and write access.
+2. In the GitHub repo, under Settings > Secrets and variables > Actions, add `DOCKERHUB_USERNAME` and
+   `DOCKERHUB_TOKEN`.
+3. Push a version tag (`git tag v0.1.0 && git push origin v0.1.0`), or run "Publish images" by hand.
+
+To use the published image: `SMARTINGEST_IMAGE=<user>/smartingest:latest-offline docker compose -f
+docker-compose.offline.yml up --no-build`.
+
+---
+
+## 6. Pre-deploy checklist
 
 ```bash
 make test                                        # all offline

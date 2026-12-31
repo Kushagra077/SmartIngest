@@ -41,7 +41,10 @@ class Settings(BaseSettings):
     # "local" sends documents only to the server below, never to Gemini.
     smartingest_llm_backend: Literal["gemini", "local"] = "gemini"
     local_llm_url: str = "http://127.0.0.1:8080"
-    local_llm_model: str = "qwen3-vl-4b"
+    local_llm_model: str = "qwen3.5-2b"
+    # OCR reads PDFs and images and the model only gets text. Turn it off for a
+    # model that reads images itself.
+    local_ocr: bool = True
     # A small model on a laptop can need minutes for a long document.
     local_llm_timeout_seconds: float = Field(default=600.0, ge=10.0)
 
@@ -60,6 +63,9 @@ class Settings(BaseSettings):
     smartingest_mock_llm: bool = True
     smartingest_min_confidence: float = 0.75
     smartingest_max_retries: int = 2
+    # Whether a clean document may skip the person. Unset: yes, except with a
+    # local model, which misread too much in the eval to be trusted alone.
+    smartingest_auto_approve: bool | None = None
 
     # --- Guardrails ---
     smartingest_enable_guardrails: bool = True
@@ -96,6 +102,13 @@ class Settings(BaseSettings):
         """
         no_key = self.smartingest_llm_backend == "gemini" and not self.gemini_api_key
         return self.smartingest_mock_llm or no_key
+
+    @property
+    def auto_approve(self) -> bool:
+        """Whether the Router may approve a document without a person."""
+        if self.smartingest_auto_approve is not None:
+            return self.smartingest_auto_approve
+        return self.use_mock_llm or self.smartingest_llm_backend != "local"
 
     @property
     def model_name(self) -> str:

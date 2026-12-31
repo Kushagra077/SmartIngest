@@ -1,11 +1,12 @@
 """Model calls to a server on your own machine, so documents do not leave it.
 
-Talks to the OpenAI-compatible API of llama.cpp's ``llama-server``, running a
-model that reads images. There is no fallback: if the server is down, the call
-fails. It never goes to Gemini instead.
+Talks to the OpenAI-compatible API of llama.cpp's ``llama-server``. By default
+OCR reads PDFs and images (see :mod:`smartingest.ocr`) and the model only sees
+text, so a small one will do. With ``use_ocr=False`` the model gets the page
+images and has to be one that reads them. There is no fallback: if the server is
+down, the call fails. It never goes to Gemini instead.
 
-PDF pages are turned into images first, which needs the ``local`` extra:
-``uv sync --extra local``.
+Needs the ``local`` extra: ``uv sync --extra local``.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from smartingest.llm import (
     _schema_for,
 )
 from smartingest.models import ClassificationResult, DocumentType, ExtractedFields
+from smartingest.ocr import read_text
 from smartingest.usage import record_tokens
 
 _PDF_DPI = 150
@@ -39,18 +41,27 @@ def _data_url(data: bytes, mime_type: str) -> dict:
     return {"type": "image_url", "image_url": {"url": url}}
 
 
-def _pdf_pages(file_path: str) -> list[dict]:
+def _text_part(text: str) -> list[dict]:
+    return [{"type": "text", "text": f"<document>\n{text}\n</document>"}]
+
+
+def _is_scan(mime_type: str) -> bool:
+    return mime_type == "application/pdf" or mime_type.startswith("image/")
+
+
+def pdf_pages(file_path: str) -> list[bytes]:
+    """Every page as a PNG."""
     try:
         import pypdfium2
     except ImportError as exc:
         raise LLMError("Reading a PDF locally needs pypdfium2: `uv sync --extra local`.") from exc
 
-    parts = []
+    pages = []
     for page in pypdfium2.PdfDocument(file_path):
         buffer = io.BytesIO()
         page.render(scale=_PDF_DPI / 72).to_pil().save(buffer, "PNG")
-        parts.append(_data_url(buffer.getvalue(), "image/png"))
-    return parts
+        pages.append(buffer.getvalue())
+    return pages
 
 
 class LocalClient:
@@ -62,23 +73,29 @@ class LocalClient:
         model: str,
         timeout_seconds: float,
         transport: httpx.BaseTransport | None = None,
+        use_ocr: bool = True,
     ) -> None:
         self._model = model
+        self._use_ocr = use_ocr
         # ``trust_env=False``: a proxy from the environment would send documents out.
         self._http = httpx.Client(
             base_url=url, timeout=timeout_seconds, transport=transport, trust_env=False
         )
 
     def _document_parts(self, file_path: str, mime_type: str) -> list[dict]:
+        if self._use_ocr and _is_scan(mime_type):
+            if text := read_text(file_path, mime_type):
+                return _text_part(text)
+            raise LLMError("OCR found no text on the document.")
         if mime_type == "application/pdf":
-            return _pdf_pages(file_path)
+            return [_data_url(page, "image/png") for page in pdf_pages(file_path)]
         if mime_type.startswith("image/"):
             try:
                 return [_data_url(Path(file_path).read_bytes(), mime_type)]
             except OSError as exc:
                 raise LLMError(f"Failed to read file {file_path}: {exc}") from exc
         if text := read_text_source(file_path):
-            return [{"type": "text", "text": f"<document>\n{text}\n</document>"}]
+            return _text_part(text)
         raise LLMError(f"Cannot read {mime_type} locally.")
 
     def _generate(self, prompt: str, file_path: str, mime_type: str, *, as_json: bool) -> str:
@@ -119,6 +136,8 @@ class LocalClient:
         return text
 
     def transcribe(self, file_path: str, mime_type: str) -> str:
+        if self._use_ocr and _is_scan(mime_type):
+            return read_text(file_path, mime_type)
         return self._generate(_TRANSCRIBE_PROMPT, file_path, mime_type, as_json=False)
 
     def classify(self, file_path: str, mime_type: str) -> ClassificationResult:

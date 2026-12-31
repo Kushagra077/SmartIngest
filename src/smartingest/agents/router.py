@@ -45,7 +45,8 @@ def route_decision(
          amount over the cap for its currency or a currency with no cap,
          warnings, or
          borderline confidence              -> FLAG_FOR_REVIEW
-      7. Otherwise                          -> AUTO_APPROVE
+      7. Auto-approval turned off           -> FLAG_FOR_REVIEW
+      8. Otherwise                          -> AUTO_APPROVE
     """
     issues = state.get("validation_issues", [])
     errors = [i for i in issues if i.severity == "error"]
@@ -127,6 +128,12 @@ def route_decision(
         return (
             RouteDecision.FLAG_FOR_REVIEW,
             "Extraction confidence below threshold; check the extracted fields.",
+        )
+
+    if not settings.auto_approve:
+        return (
+            RouteDecision.FLAG_FOR_REVIEW,
+            "All checks passed, but auto-approval is off, so a person confirms.",
         )
 
     return RouteDecision.AUTO_APPROVE, "All checks passed."

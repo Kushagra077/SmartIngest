@@ -33,8 +33,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Offline mode: OCR and PDF rendering on this machine.
 local = [
     "pypdfium2>=5.16.1",
+    "rapidocr>=3.10.1",
+    "onnxruntime>=1.32.0",
 ]
 
 [dependency-groups]

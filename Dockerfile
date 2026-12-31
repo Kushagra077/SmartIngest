@@ -9,6 +9,9 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
 WORKDIR /app
 
+# `--build-arg EXTRA=local` adds OCR and PDF rendering for offline mode.
+ARG EXTRA=""
+
 # Reproducible, no-bytecode-surprises, copy (not symlink) the managed Python.
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -16,11 +19,11 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 # 1) Install dependencies first as a cached layer (changes rarely).
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --no-dev
+RUN uv sync --frozen --no-install-project --no-dev ${EXTRA:+--extra $EXTRA}
 
 # 2) Copy the source and install the project itself.
 COPY . .
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev ${EXTRA:+--extra $EXTRA}
 
 # Put the venv on PATH so `uvicorn` / `streamlit` resolve directly.
 ENV PATH="/app/.venv/bin:$PATH"

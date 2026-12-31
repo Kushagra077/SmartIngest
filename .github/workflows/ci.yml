@@ -46,6 +46,27 @@ jobs:
           uv run python -m smartingest.eval.replay
           data/eval/results/2026-12-30-gemini-3.5-flash-lite-dev-step5.json --check
 
+  offline-image:
+    name: Offline image reads a scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build --build-arg EXTRA=local -t smartingest:offline .
+
+      - name: Read a picture and a PDF with no network
+        run: |
+          for file in invoice_scan.png:image/png invoice_scan.pdf:application/pdf; do
+            docker run --rm --network none smartingest:offline python -c "
+          import sys
+          from smartingest.ocr import read_text
+          text = read_text('data/samples/' + sys.argv[1], sys.argv[2])
+          print(text)
+          assert 'invoice' in text.lower()
+          " "${file%%:*}" "${file#*:}"
+          done
+
   docker:
     name: Docker image starts
     runs-on: ubuntu-latest
