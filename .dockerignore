@@ -30,3 +30,9 @@ demo
 CLAUDE.md
 .claude
 data/eval/public
+data/eval/injection
+data/eval/local_runs
+
+# Private notes and model weights
+EVAL_PLAN.md
+*.gguf
