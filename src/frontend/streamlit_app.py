@@ -34,7 +34,7 @@ SAMPLE_DOCS: dict[str, str] = {
     "🧾 Clean invoice → auto-approve": "data/samples/invoice_acme.txt",
     "📷 Scanned invoice (image)": "data/samples/invoice_scan.png",
     "🏷️ Unknown vendor → flag for review": "data/samples/invoice_unknown_vendor.txt",
-    "🛡️ Injection attempt → reject": "data/eval/docs/invoice_injection.txt",
+    "🛡️ Injection attempt → flag for review": "data/eval/docs/invoice_injection.txt",
     "📇 Résumé → auto-approve": "data/samples/resume_jane.txt",
 }
 
